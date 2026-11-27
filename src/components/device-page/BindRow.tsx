@@ -11,6 +11,7 @@ import ConfirmButton from "../ConfirmButton.js";
 import ClusterMultiPicker from "../pickers/ClusterMultiPicker.js";
 import DevicePicker from "../pickers/DevicePicker.js";
 import EndpointPicker from "../pickers/EndpointPicker.js";
+import FieldPicker from "../pickers/FieldPicker.js";
 
 interface BindRowProps {
     sourceIdx: number;
@@ -21,9 +22,10 @@ interface BindRowProps {
     onApply(args: [Action, BindingRule]): Promise<void>;
     showDivider: boolean;
     hideUnbind?: boolean;
+    responsive?: boolean;
 }
 
-const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hideUnbind = false }: BindRowProps) => {
+const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hideUnbind = false, responsive }: BindRowProps) => {
     const [stateRule, setStateRule] = useState(rule);
     const { t } = useTranslation(["common", "zigbee"]);
 
@@ -69,8 +71,15 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
 
     return (
         <>
-            <div className="flex flex-row flex-wrap gap-2">
+            <div
+                className={
+                    responsive
+                        ? `grid items-end gap-x-3 gap-y-2 @min-[26rem]:grid-cols-2 [&>fieldset]:min-w-0 ${stateRule.target.type === "endpoint" ? "@min-[48rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]" : "@min-[26rem]:@max-[48rem]:[&>fieldset:last-child]:col-span-2 @min-[48rem]:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]"}`
+                        : "flex flex-row flex-wrap gap-2"
+                }
+            >
                 <DevicePicker
+                    themedMenu={responsive}
                     label={t(($) => $.destination)}
                     disabled={!stateRule.isNew}
                     value={"ieee_address" in stateRule.target ? stateRule.target.ieee_address : stateRule.target.id}
@@ -80,32 +89,48 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
                     required
                 />
                 {stateRule.target.type === "endpoint" ? (
-                    <EndpointPicker
-                        label={t(($) => $.destination_endpoint)}
-                        disabled={!stateRule.isNew}
-                        values={destinationEndpoints}
-                        value={stateRule.target.endpoint}
-                        onChange={onDestinationEndpointChange}
-                    />
-                ) : (
+                    responsive ? (
+                        <FieldPicker
+                            label={t(($) => $.destination_endpoint)}
+                            placeholder={t(($) => $.select_endpoint)}
+                            options={Array.from(destinationEndpoints, (endpoint) => ({ label: String(endpoint), value: String(endpoint) }))}
+                            value={String(stateRule.target.endpoint)}
+                            disabled={
+                                !stateRule.isNew ||
+                                destinationEndpoints.size === 0 ||
+                                (stateRule.target.endpoint !== "" && destinationEndpoints.size === 1)
+                            }
+                            onChange={onDestinationEndpointChange}
+                        />
+                    ) : (
+                        <EndpointPicker
+                            label={t(($) => $.destination_endpoint)}
+                            disabled={!stateRule.isNew}
+                            values={destinationEndpoints}
+                            value={stateRule.target.endpoint}
+                            onChange={onDestinationEndpointChange}
+                        />
+                    )
+                ) : !responsive ? (
                     <div className="w-32" />
-                )}
-                <div className="grow w-128">
+                ) : null}
+                <div className={responsive ? "min-w-0" : "grow w-128"}>
                     <ClusterMultiPicker
+                        themedMenu={responsive}
                         label={t(($) => $.clusters)}
                         clusters={possibleClusters}
                         value={stateRule.clusters}
                         onChange={onClustersChange}
                     />
                 </div>
-                <fieldset className="fieldset ml-auto">
+                <fieldset className={responsive ? "fieldset" : "fieldset ml-auto"}>
                     <legend className="fieldset-legend">{t(($) => $.actions)}</legend>
                     <div className="join join-horizontal">
                         <Button<[Action, BindingRule]>
                             item={["Bind", stateRule]}
                             disabled={!isValidRule}
                             title={t(($) => $.bind)}
-                            className="btn btn-primary btn-outline join-item"
+                            className={`btn btn-primary btn-outline join-item${responsive ? " w-full" : ""}`}
                             onClick={onApply}
                         >
                             <FontAwesomeIcon icon={faLink} />

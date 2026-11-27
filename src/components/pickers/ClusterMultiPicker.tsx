@@ -1,7 +1,7 @@
 import { type DetailedHTMLProps, type InputHTMLAttributes, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Select, { type MultiValue } from "react-select";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_MENU } from "../../consts.js";
 import type { BaseSelectOption } from "../../types.js";
 
 export interface ClusterMultiPickerProps extends Omit<DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>, "onChange"> {
@@ -10,10 +10,11 @@ export interface ClusterMultiPickerProps extends Omit<DetailedHTMLProps<InputHTM
     value: string[];
     required?: boolean;
     disabled?: boolean;
+    themedMenu?: boolean;
     onChange(clusters: string[]): void;
 }
 
-const ClusterMultiPicker = memo(({ clusters, onChange, label, value, disabled, required }: ClusterMultiPickerProps) => {
+const ClusterMultiPicker = memo(({ clusters, onChange, label, value, disabled, required, themedMenu }: ClusterMultiPickerProps) => {
     const { t } = useTranslation("zigbee");
 
     const options = useMemo((): BaseSelectOption[] => {
@@ -54,8 +55,9 @@ const ClusterMultiPicker = memo(({ clusters, onChange, label, value, disabled, r
                 onChange={(option) => {
                     onChange(option.map((o) => o.value));
                 }}
-                className="min-w-64"
-                classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+                className={themedMenu ? "min-w-0" : "min-w-64"}
+                menuPlacement={themedMenu ? "auto" : undefined}
+                classNames={themedMenu ? { ...REACT_SELECT_DEFAULT_CLASSNAMES, ...REACT_SELECT_THEMED_MENU } : REACT_SELECT_DEFAULT_CLASSNAMES}
             />
         </fieldset>
     );

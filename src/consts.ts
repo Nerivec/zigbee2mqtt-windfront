@@ -114,10 +114,14 @@ export const REACT_SELECT_DEFAULT_CLASSNAMES: ReactSelectProps<any>["classNames"
     valueContainer: () => "gap-1 py-1 min-w-0",
 };
 
-export const REACT_SELECT_THEMED_CLASSNAMES: ReactSelectProps<BaseSelectOption, false>["classNames"] = {
-    ...REACT_SELECT_DEFAULT_CLASSNAMES,
+export const REACT_SELECT_THEMED_MENU = {
     menu: () =>
         "w-full! rounded-field border border-primary/45 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)] text-base-content shadow-lg z-10!",
-    option: ({ isFocused, isSelected }) =>
+    option: ({ isFocused, isSelected }: { isFocused: boolean; isSelected: boolean }) =>
         `cursor-pointer px-3 py-2 wrap-anywhere${isSelected ? " bg-primary/20" : isFocused ? " bg-primary/10" : ""}`,
+};
+
+export const REACT_SELECT_THEMED_CLASSNAMES: ReactSelectProps<BaseSelectOption, false>["classNames"] = {
+    ...REACT_SELECT_DEFAULT_CLASSNAMES,
+    ...REACT_SELECT_THEMED_MENU,
 };
