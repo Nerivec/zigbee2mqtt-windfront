@@ -116,7 +116,7 @@ const OtaUpdateButton = memo(({ sourceIdx, device, state, otaSettings, onUpdateC
             <button
                 ref={refs.setReference}
                 type="button"
-                className={`btn btn-sm btn-square btn-outline ${state.latest_version! > state.installed_version! ? "btn-accent" : "btn-error"} join-item tooltip tooltip-top`}
+                className={`btn btn-sm btn-square btn-outline ${state.latest_version! > state.installed_version! ? "btn-accent" : "btn-error"} join-item tooltip tooltip-top tooltip-end`}
                 {...getReferenceProps()}
                 data-tip={t(($) => $.update)}
                 disabled={disableOta}

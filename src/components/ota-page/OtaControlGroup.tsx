@@ -45,10 +45,21 @@ export type OtaControlGroupProps = {
     onUpdateClick: (payload: OnUpdateClickPayload) => Promise<void>;
     onScheduleClick: (payload: OnScheduleClickPayload) => Promise<void>;
     onUnscheduleClick: (payload: OnUnscheduleClickPayload) => Promise<void>;
+    alignTooltipEnd?: boolean;
 };
 
 const OtaControlGroup = memo(
-    ({ sourceIdx, device, state, otaSettings, onCheckClick, onUpdateClick, onScheduleClick, onUnscheduleClick }: OtaControlGroupProps) => {
+    ({
+        sourceIdx,
+        device,
+        state,
+        otaSettings,
+        onCheckClick,
+        onUpdateClick,
+        onScheduleClick,
+        onUnscheduleClick,
+        alignTooltipEnd,
+    }: OtaControlGroupProps) => {
         const { t } = useTranslation(["ota", "common"]);
         const disableOta =
             device.interview_state === InterviewState.InProgress || device.interview_state === InterviewState.Pending || state?.state === "updating";
@@ -190,7 +201,7 @@ const OtaControlGroup = memo(
                     <button
                         ref={refs.setReference}
                         type="button"
-                        className="btn btn-sm btn-square btn-outline btn-primary tooltip tooltip-top"
+                        className={`btn btn-sm btn-square btn-outline btn-primary tooltip tooltip-top${alignTooltipEnd ? " tooltip-end" : ""}`}
                         {...getReferenceProps()}
                         data-tip="OTA"
                         disabled={disableOta}

@@ -10,7 +10,10 @@ const tableComponents: TableComponents<Row<unknown>, boolean> = {
         const { t } = useTranslation("common");
         const top = useRef<HTMLDivElement>(null);
         const bottom = useRef<HTMLDivElement>(null);
+        const bottomEdge = useRef<HTMLDivElement>(null);
         const [scrollWidth, setScrollWidth] = useState(0);
+        const [bottomVisible, setBottomVisible] = useState(true);
+        const showTop = showTopScrollbar && scrollWidth > 0 && !bottomVisible;
 
         useEffect(() => {
             const scroller = bottom.current;
@@ -28,14 +31,25 @@ const tableComponents: TableComponents<Row<unknown>, boolean> = {
         }, [showTopScrollbar]);
 
         useEffect(() => {
-            if (scrollWidth > 0 && top.current && bottom.current) {
+            const edge = bottomEdge.current;
+            if (!showTopScrollbar || !edge) {
+                return;
+            }
+
+            const observer = new IntersectionObserver(([entry]) => setBottomVisible(entry.isIntersecting));
+            observer.observe(edge);
+            return () => observer.disconnect();
+        }, [showTopScrollbar]);
+
+        useEffect(() => {
+            if (showTop && top.current && bottom.current) {
                 top.current.scrollLeft = bottom.current.scrollLeft;
             }
-        }, [scrollWidth]);
+        }, [showTop]);
 
         return (
             <>
-                {showTopScrollbar && scrollWidth > 0 && (
+                {showTop && (
                     <section
                         ref={top}
                         aria-label={t(($) => $.columns)}
@@ -66,6 +80,7 @@ const tableComponents: TableComponents<Row<unknown>, boolean> = {
                 >
                     <table {...props} className="table table-sm mb-5 min-w-full" style={{ ...style, tableLayout: "fixed" }} />
                 </div>
+                {showTopScrollbar && <div ref={bottomEdge} aria-hidden="true" className="h-px" />}
             </>
         );
     },

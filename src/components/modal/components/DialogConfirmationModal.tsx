@@ -43,19 +43,19 @@ export const DialogConfirmationModal = NiceModal.create((props: DialogConfirmati
             isOpen={modal.visible}
             title={modalTitle}
             footer={
-                <>
-                    <Button className="btn btn-neutral" onClick={modal.remove}>
+                <div className="grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)]">
+                    <Button className="btn btn-ghost" onClick={modal.remove}>
                         {modalCancelLabel}
                     </Button>
-                    <Button className="btn btn-primary ms-1" onClick={onConfirm}>
+                    <Button className="btn btn-primary h-auto min-h-(--size) min-w-0 py-2 whitespace-normal wrap-anywhere" onClick={onConfirm}>
                         {modalConfirmLabel || modalTitle}
                     </Button>
-                </>
+                </div>
             }
         >
-            <div className="flex flex-row justify-center items-center gap-2">
-                <FontAwesomeIcon icon={faExclamationTriangle} size="3x" className="text-error" />
-                {modalDescription}
+            <div className="flex items-start gap-3 rounded-field bg-base-content/5 px-3 py-3">
+                <FontAwesomeIcon icon={faExclamationTriangle} className="mt-0.5 shrink-0 text-warning" />
+                <p className="min-w-0 text-sm wrap-anywhere">{modalDescription}</p>
             </div>
         </Modal>
     );

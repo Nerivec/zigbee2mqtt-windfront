@@ -389,9 +389,9 @@ export default function OtaPage() {
                     },
                 }) =>
                     state?.state === "updating" ? (
-                        <div className="flex flex-row gap-1">
-                            <div>
-                                <progress className="progress" value={state.progress} max="100" />
+                        <div className="flex items-start gap-2">
+                            <div className="min-w-0 flex-1 wrap-anywhere">
+                                <progress className="progress w-full" value={state.progress} max="100" />
                                 {state.remaining && state.remaining > 0 ? (
                                     <div>
                                         {t(($) => $.remaining_time)} <Duration durationSec={state.remaining} />
@@ -399,7 +399,7 @@ export default function OtaPage() {
                                 ) : null}
                             </div>
                             <Button<void>
-                                className="btn btn-sm btn-square btn-outline btn-error tooltip-left"
+                                className="btn btn-sm btn-square btn-outline btn-error shrink-0 tooltip-left"
                                 onClick={() => onAbortClick({ sourceIdx, ieee: device.ieee_address })}
                                 title={t(($) => $.abort)}
                             >
@@ -417,6 +417,7 @@ export default function OtaPage() {
                                 onUpdateClick={onUpdateClick}
                                 onScheduleClick={onScheduleClick}
                                 onUnscheduleClick={onUnscheduleClick}
+                                alignTooltipEnd
                             />
                             {state?.state === "available" ? (
                                 <OtaUpdateButton
@@ -476,58 +477,67 @@ export default function OtaPage() {
     return (
         <>
             <NavBarContent>
-                <TableSearch table={table} resetFilters={resetFilters} globalFilter={globalFilter} columnFilters={columnFilters} />
+                <TableSearch table={table} resetFilters={resetFilters} globalFilter={globalFilter} columnFilters={columnFilters} expandSearch />
             </NavBarContent>
 
             <div className="mb-5">
-                <div className="flex flex-row flex-wrap gap-2 px-2 pb-3">
-                    <ConfirmButton<"bridge/request/device/ota_update/check">
-                        className="btn btn-outline btn-error btn-sm"
-                        item="bridge/request/device/ota_update/check"
-                        onClick={actOnFilteredSelected}
-                        title={t(($) => $.check_selected)}
-                        modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                        disabled={rowSelectionCount === 0}
-                    >
-                        {`${t(($) => $.check_selected)} (${rowSelectionCount})`}
-                    </ConfirmButton>
-                    <ConfirmButton<"bridge/request/device/ota_update/update">
-                        className="btn btn-outline btn-error btn-sm"
-                        item="bridge/request/device/ota_update/update"
-                        onClick={actOnFilteredSelected}
-                        title={t(($) => $.update_selected)}
-                        modalDescription={t(($) => $.update_selected_info)}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                        disabled={rowSelectionCount === 0}
-                    >
-                        {`${t(($) => $.update_selected)} (${rowSelectionCount})`}
-                    </ConfirmButton>
-                    <ConfirmButton<"bridge/request/device/ota_update/schedule">
-                        className="btn btn-outline btn-error btn-sm"
-                        item="bridge/request/device/ota_update/schedule"
-                        onClick={actOnFilteredSelected}
-                        title={t(($) => $.schedule_selected)}
-                        modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                        disabled={rowSelectionCount === 0}
-                    >
-                        {`${t(($) => $.schedule_selected)} (${rowSelectionCount})`}
-                    </ConfirmButton>
-                    <ConfirmButton<"bridge/request/device/ota_update/unschedule">
-                        className="btn btn-outline btn-error btn-sm"
-                        item="bridge/request/device/ota_update/unschedule"
-                        onClick={actOnFilteredSelected}
-                        title={t(($) => $.unschedule_selected)}
-                        modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                        disabled={rowSelectionCount === 0}
-                    >
-                        {`${t(($) => $.unschedule_selected)} (${rowSelectionCount})`}
-                    </ConfirmButton>
+                <div className="mb-2 @container">
+                    <div className="grid grid-cols-1 gap-2 @min-[28rem]:grid-cols-2 @min-[56rem]:grid-cols-4 [&>.btn]:h-auto [&>.btn]:min-h-(--size) [&>.btn]:min-w-0 [&>.btn]:py-1.5 [&>.btn]:whitespace-normal [&>.btn]:wrap-anywhere">
+                        <ConfirmButton<"bridge/request/device/ota_update/check">
+                            className="btn btn-outline btn-error btn-sm"
+                            item="bridge/request/device/ota_update/check"
+                            onClick={actOnFilteredSelected}
+                            title={t(($) => $.check_selected)}
+                            modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
+                            modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                            disabled={rowSelectionCount === 0}
+                        >
+                            {`${t(($) => $.check_selected)} (${rowSelectionCount})`}
+                        </ConfirmButton>
+                        <ConfirmButton<"bridge/request/device/ota_update/update">
+                            className="btn btn-outline btn-error btn-sm"
+                            item="bridge/request/device/ota_update/update"
+                            onClick={actOnFilteredSelected}
+                            title={t(($) => $.update_selected)}
+                            modalDescription={t(($) => $.update_selected_info)}
+                            modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                            disabled={rowSelectionCount === 0}
+                        >
+                            {`${t(($) => $.update_selected)} (${rowSelectionCount})`}
+                        </ConfirmButton>
+                        <ConfirmButton<"bridge/request/device/ota_update/schedule">
+                            className="btn btn-outline btn-error btn-sm"
+                            item="bridge/request/device/ota_update/schedule"
+                            onClick={actOnFilteredSelected}
+                            title={t(($) => $.schedule_selected)}
+                            modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
+                            modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                            disabled={rowSelectionCount === 0}
+                        >
+                            {`${t(($) => $.schedule_selected)} (${rowSelectionCount})`}
+                        </ConfirmButton>
+                        <ConfirmButton<"bridge/request/device/ota_update/unschedule">
+                            className="btn btn-outline btn-error btn-sm"
+                            item="bridge/request/device/ota_update/unschedule"
+                            onClick={actOnFilteredSelected}
+                            title={t(($) => $.unschedule_selected)}
+                            modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
+                            modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                            disabled={rowSelectionCount === 0}
+                        >
+                            {`${t(($) => $.unschedule_selected)} (${rowSelectionCount})`}
+                        </ConfirmButton>
+                    </div>
                 </div>
 
-                <Table id="ota-devices" table={table} resetFilters={resetFilters} globalFilter={globalFilter} columnFilters={columnFilters} />
+                <Table
+                    id="ota-devices"
+                    table={table}
+                    resetFilters={resetFilters}
+                    globalFilter={globalFilter}
+                    columnFilters={columnFilters}
+                    showTopScrollbar
+                />
             </div>
         </>
     );
