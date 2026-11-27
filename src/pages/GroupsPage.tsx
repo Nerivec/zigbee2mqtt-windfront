@@ -1,5 +1,5 @@
 import NiceModal from "@ebay/nice-modal-react";
-import { faEdit, faPlus, faServer, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faCaretDown, faCheck, faEdit, faPlus, faServer, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useCallback, useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import ConfirmButton from "../components/ConfirmButton.js";
 import InputField from "../components/form-fields/InputField.js";
 import SelectField from "../components/form-fields/SelectField.js";
 import { RenameGroupForm } from "../components/modal/components/RenameGroupModal.js";
+import PopoverDropdown, { FIELD_DROPDOWN_STYLE, supportsAnchoredPopover } from "../components/PopoverDropdown.js";
 import SourceDot from "../components/SourceDot.js";
 import Table from "../components/table/Table.js";
 import TableSearch from "../components/table/TableSearch.js";
@@ -232,54 +233,93 @@ export default function GroupsPage() {
     return (
         <>
             <NavBarContent>
-                <TableSearch {...table} />
+                <TableSearch {...table} expandSearch />
             </NavBarContent>
 
-            <div className="flex flex-row flex-wrap justify-center gap-2 mb-2">
-                {MULTI_INSTANCE && (
-                    <SelectField
-                        name="source"
-                        label={t(($) => $.source, { ns: "common" })}
-                        value={newGroupSourceIdx}
-                        required
-                        onChange={(e) => !e.target.validationMessage && setNewGroupSourceIdx(Number.parseInt(e.target.value, 10))}
-                        className="select"
-                    >
-                        {API_NAMES.map((name, idx) => (
-                            // biome-ignore lint/suspicious/noArrayIndexKey: not alone
-                            <option key={`${idx}-${name}`} value={idx}>
-                                {name}
-                            </option>
+            <div className="mb-2 @container rounded-field border border-base-content/10 bg-base-200/35 px-3 py-2">
+                <div
+                    className={`grid items-end gap-x-3 gap-y-2 [&>fieldset]:min-w-0 ${MULTI_INSTANCE ? "@min-[26rem]:grid-cols-2 @min-[42rem]:grid-cols-[minmax(7rem,1fr)_minmax(12rem,2fr)_minmax(7rem,1fr)_auto]" : "@min-[36rem]:grid-cols-[minmax(12rem,2fr)_minmax(7rem,1fr)_auto]"}`}
+                >
+                    {MULTI_INSTANCE &&
+                        (supportsAnchoredPopover ? (
+                            <fieldset className="fieldset">
+                                <legend className="fieldset-legend">{t(($) => $.source, { ns: "common" })} *</legend>
+                                <PopoverDropdown
+                                    name="new-group-source"
+                                    buttonStyle="btn-outline w-full justify-between border-base-content/25"
+                                    dropdownStyle={FIELD_DROPDOWN_STYLE}
+                                    buttonChildren={
+                                        <span className="flex w-full min-w-0 items-center justify-between gap-2">
+                                            <span className="sr-only">{t(($) => $.source, { ns: "common" })}: </span>
+                                            <span className="truncate">{API_NAMES[newGroupSourceIdx]}</span>
+                                            <FontAwesomeIcon icon={faCaretDown} />
+                                        </span>
+                                    }
+                                >
+                                    {API_NAMES.map((name, idx) => (
+                                        // biome-ignore lint/suspicious/noArrayIndexKey: source index identifies the instance
+                                        <li key={`${idx}-${name}`}>
+                                            <button
+                                                type="button"
+                                                aria-pressed={idx === newGroupSourceIdx}
+                                                className="wrap-anywhere aria-pressed:bg-primary/20"
+                                                onClick={() => setNewGroupSourceIdx(idx)}
+                                            >
+                                                <FontAwesomeIcon
+                                                    icon={faCheck}
+                                                    className={idx === newGroupSourceIdx ? "text-primary" : "invisible"}
+                                                />
+                                                {name}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </PopoverDropdown>
+                            </fieldset>
+                        ) : (
+                            <SelectField
+                                name="source"
+                                label={t(($) => $.source, { ns: "common" })}
+                                value={newGroupSourceIdx}
+                                required
+                                onChange={(e) => !e.target.validationMessage && setNewGroupSourceIdx(Number.parseInt(e.target.value, 10))}
+                                className="select w-full"
+                            >
+                                {API_NAMES.map((name, idx) => (
+                                    // biome-ignore lint/suspicious/noArrayIndexKey: not alone
+                                    <option key={`${idx}-${name}`} value={idx}>
+                                        {name}
+                                    </option>
+                                ))}
+                            </SelectField>
                         ))}
-                    </SelectField>
-                )}
-                <InputField
-                    type="text"
-                    name="friendly_name"
-                    label={t(($) => $.friendly_name, { ns: "common" })}
-                    value={newGroupFriendlyName}
-                    placeholder={t(($) => $.friendly_name_placeholder)}
-                    onChange={(e) => setNewGroupFriendlyName(e.target.value)}
-                    required
-                    minLength={1}
-                    className="input"
-                />
-                <InputField
-                    type="number"
-                    name="group_id"
-                    label={t(($) => $.group_id)}
-                    value={newGroupId}
-                    min={0x0001}
-                    max={0xfff7}
-                    onChange={(e) => setNewGroupId(e.target.value)}
-                    className="input"
-                />
-                <fieldset className="fieldset self-end">
-                    <Button<void> onClick={onGroupCreateSubmit} className="btn btn-outline btn-primary" disabled={!isValidNewGroup}>
-                        <FontAwesomeIcon icon={faPlus} />
-                        {t(($) => $.create_group)}
-                    </Button>
-                </fieldset>
+                    <InputField
+                        type="text"
+                        name="friendly_name"
+                        label={t(($) => $.friendly_name, { ns: "common" })}
+                        value={newGroupFriendlyName}
+                        placeholder={t(($) => $.friendly_name_placeholder)}
+                        onChange={(e) => setNewGroupFriendlyName(e.target.value)}
+                        required
+                        minLength={1}
+                        className="input w-full"
+                    />
+                    <InputField
+                        type="number"
+                        name="group_id"
+                        label={t(($) => $.group_id)}
+                        value={newGroupId}
+                        min={0x0001}
+                        max={0xfff7}
+                        onChange={(e) => setNewGroupId(e.target.value)}
+                        className="input w-full"
+                    />
+                    <fieldset className="fieldset">
+                        <Button<void> onClick={onGroupCreateSubmit} className="btn btn-outline btn-primary w-full" disabled={!isValidNewGroup}>
+                            <FontAwesomeIcon icon={faPlus} />
+                            {t(($) => $.create_group)}
+                        </Button>
+                    </fieldset>
+                </div>
             </div>
 
             <div className="mb-5">

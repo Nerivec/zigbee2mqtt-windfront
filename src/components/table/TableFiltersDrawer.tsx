@@ -9,7 +9,7 @@ import type { useTable } from "../../hooks/useTable.js";
 import { MULTI_INSTANCE } from "../../store.js";
 import Button from "../Button.js";
 import DebouncedInput from "../form-fields/DebouncedInput.js";
-import PopoverDropdown, { supportsAnchoredPopover } from "../PopoverDropdown.js";
+import PopoverDropdown, { FIELD_DROPDOWN_STYLE, supportsAnchoredPopover } from "../PopoverDropdown.js";
 
 interface FilterProps<T> {
     column: Column<T>;
@@ -55,7 +55,7 @@ function FilterSelect<T>({ column, label, options, value }: FilterProps<T> & { o
                         <FontAwesomeIcon icon={faCaretDown} />
                     </span>
                 }
-                dropdownStyle="dropdown-bottom dropdown-start mt-[3px] w-[anchor-size(width)] min-w-0! max-h-[min(16rem,50dvh)]! flex-nowrap overflow-y-auto rounded-field border border-primary/45 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)]! p-1 text-base-content shadow-lg! [position-try-fallbacks:flip-block]"
+                dropdownStyle={FIELD_DROPDOWN_STYLE}
             >
                 {choices.map((option) => (
                     <li key={option.value}>
