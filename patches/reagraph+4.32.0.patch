@@ -1,0 +1,26 @@
+diff --git a/node_modules/reagraph/dist/index.js b/node_modules/reagraph/dist/index.js
+index 0117259..a746c30 100644
+--- a/node_modules/reagraph/dist/index.js
++++ b/node_modules/reagraph/dist/index.js
+@@ -714,12 +714,21 @@ var createStore = ({ actives = [], selections = [], collapsedNodeIds = [], theme
+ 			}
+ 			return n;
+ 		});
++		const clusters = new Map(state.clusters);
++		const movedClusters = new Set(idsToMove.map((id) => nodeMap.get(id)?.cluster));
++		for (const label of movedClusters) {
++			const cluster = clusters.get(label);
++			if (!cluster) continue;
++			const members = cluster.nodes.map((node) => nodeMap.get(node.id) ?? node);
++			clusters.set(label, { ...cluster, nodes: members, position: getLayoutCenter(members) });
++		}
+ 		return {
+ 			...state,
+ 			drags: {
+ 				...state.drags,
+ 				[id]: node
+ 			},
++			clusters,
+ 			nodes,
+ 			nodeMap
+ 		};

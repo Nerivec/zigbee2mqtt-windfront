@@ -6,9 +6,11 @@ import {
     type GraphCanvasRef,
     type GraphEdge,
     type GraphNode,
+    Icon,
     type LabelVisibilityType,
     type LayoutTypes,
     lightTheme,
+    Sphere,
     type Theme,
     useSelection,
 } from "reagraph";
@@ -36,6 +38,24 @@ type RawNetworkMapProps = {
     sourceIdx: number;
     map: Zigbee2MQTTNetworkMap;
 };
+
+type RenderNodeProps = Parameters<NonNullable<React.ComponentProps<typeof GraphCanvas>["renderNode"]>>[0];
+
+function PhotoNode({ image, ...props }: RenderNodeProps & { image?: string }) {
+    const [loadedImage, setLoadedImage] = useState<string>();
+    useEffect(() => {
+        if (!image) return;
+        const photo = new Image();
+        photo.crossOrigin = "anonymous";
+        photo.onload = () => setLoadedImage(image);
+        photo.src = image;
+        return () => {
+            photo.onload = null;
+        };
+    }, [image]);
+
+    return image && loadedImage === image ? <Icon {...props} image={image} size={props.size + 8} /> : <Sphere {...props} />;
+}
 
 const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
     const { t } = useTranslation("network");
@@ -114,7 +134,6 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
         const processedLinks: [NetworkMapLink, NetworkMapLink | undefined][] = [];
 
         for (const node of map.nodes) {
-            const device = devices.find((device) => device.ieee_address === node.ieeeAddr);
             // determine the parent friendly name for clustering from either the target (parent is source) or the source (parent is target)
             const parent = map.links.find(
                 (link) => link.relationship === ZigbeeRelationship.NeighborIsParent && link.target.ieeeAddr === node.ieeeAddr,
@@ -141,10 +160,6 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                 label: node.friendlyName,
                 labelVisible: true,
                 fill: NODE_TYPE_FILL_COLORS[node.type as keyof typeof NODE_TYPE_FILL_COLORS],
-                icon:
-                    config.showIcons && device?.definition
-                        ? device.definition.icon || (device.supported ? getZ2MDeviceImage(device)[0] : undefined)
-                        : undefined,
             });
         }
 
@@ -225,7 +240,18 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
         }
 
         return [computedNodes, computedEdges];
-    }, [map, showParents, showChildren, showSiblings, t, devices, config.showIcons]);
+    }, [map, showParents, showChildren, showSiblings, t]);
+
+    const photosByNode = useMemo(
+        () =>
+            new Map(
+                devices.map((device) => [
+                    device.ieee_address,
+                    device.definition?.icon || (device.supported && device.definition ? getZ2MDeviceImage(device)[0] : undefined),
+                ]),
+            ),
+        [devices],
+    );
 
     // reagraph resets dragged positions whenever this reference changes, keep it stable across renders
     const layoutOverrides = useMemo(
@@ -244,9 +270,9 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
     });
 
     return (
-        <>
+        <div className="rounded-box border border-base-content/10">
             <Legend />
-            <div className="relative h-screen z-6">
+            <div className="relative h-dvh z-6">
                 <Controls
                     graphRef={graphRef}
                     config={config}
@@ -278,7 +304,9 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     lassoType="node"
                     cameraMode={config.layoutType.endsWith("3d") ? "rotate" : "pan"}
                     draggable
-                    animated={false}
+                    // Reagraph updates individual edges during dragging in animated mode.
+                    animated
+                    renderNode={config.showIcons ? (props) => <PhotoNode {...props} image={photosByNode.get(props.id)} /> : undefined}
                     contextMenu={({ data: { data }, onCollapse, isCollapsed, canCollapse, onClose }) =>
                         data.friendlyName ? (
                             <ContextMenu data={data} onCollapse={onCollapse} isCollapsed={isCollapsed} canCollapse={canCollapse} onClose={onClose} />
@@ -286,7 +314,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     }
                 />
             </div>
-        </>
+        </div>
     );
 });
 

@@ -6,7 +6,7 @@ import PopoverDropdown, { FIELD_DROPDOWN_STYLE, supportsAnchoredPopover } from "
 
 type Props = {
     label: string;
-    value: string;
+    value?: string;
     options: { value: string; label: string }[];
     onChange: (value: string) => void;
     placeholder?: string;
@@ -20,7 +20,7 @@ export default function FieldPicker({ label, value, options, onChange, placehold
             <SelectField
                 name={id}
                 label={label}
-                value={value}
+                value={value ?? ""}
                 disabled={disabled}
                 className="select w-full"
                 onChange={(event) => onChange(event.target.value)}
@@ -59,11 +59,13 @@ export default function FieldPicker({ label, value, options, onChange, placehold
                     <li key={option.value}>
                         <button
                             type="button"
-                            aria-pressed={option.value === value}
+                            aria-pressed={value === undefined ? undefined : option.value === value}
                             className="wrap-anywhere aria-pressed:bg-primary/20"
                             onClick={option.value === value ? undefined : () => onChange(option.value)}
                         >
-                            <FontAwesomeIcon icon={faCheck} className={option.value === value ? "text-primary" : "invisible"} />
+                            {value !== undefined && (
+                                <FontAwesomeIcon icon={faCheck} className={option.value === value ? "text-primary" : "invisible"} />
+                            )}
                             {option.label}
                         </button>
                     </li>

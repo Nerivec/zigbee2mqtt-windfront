@@ -8,44 +8,60 @@ const Legend = memo(() => {
     const { t } = useTranslation("network");
 
     return (
-        <details className="collapse collapse-arrow rounded-b-none">
-            <summary className="collapse-title font-semibold">{t(($) => $.legend)}</summary>
-            <div className="collapse-content text-sm">
-                <div className="flex flex-row flex-wrap gap-3 mb-2">
+        <details className="collapse collapse-arrow rounded-b-none border-b border-base-content/10 bg-base-200/50">
+            <summary className="collapse-title cursor-pointer font-semibold after:text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
+                {t(($) => $.legend)}
+            </summary>
+            <div className="collapse-content @container pt-2 text-sm">
+                <div className="mb-3 grid grid-cols-1 gap-3 @xs:grid-cols-2">
                     <div>
-                        <p>{t(($) => $.nodes)}:</p>
-                        <ul className="list-none list-inside">
-                            <li style={{ color: NODE_TYPE_FILL_COLORS.Coordinator }}>
-                                <FontAwesomeIcon icon={faCircle} /> Coordinator
+                        <p className="mb-1 font-semibold">{t(($) => $.nodes)}</p>
+                        <ul className="space-y-1">
+                            <li className="flex items-baseline gap-2">
+                                <FontAwesomeIcon icon={faCircle} style={{ color: NODE_TYPE_FILL_COLORS.Coordinator }} /> Coordinator
                             </li>
-                            <li style={{ color: NODE_TYPE_FILL_COLORS.Router }}>
-                                <FontAwesomeIcon icon={faCircle} /> Router
+                            <li className="flex items-baseline gap-2">
+                                <FontAwesomeIcon icon={faCircle} style={{ color: NODE_TYPE_FILL_COLORS.Router }} /> Router
                             </li>
-                            <li style={{ color: NODE_TYPE_FILL_COLORS.EndDevice }}>
-                                <FontAwesomeIcon icon={faCircle} /> EndDevice
+                            <li className="flex items-baseline gap-2">
+                                <FontAwesomeIcon icon={faCircle} style={{ color: NODE_TYPE_FILL_COLORS.EndDevice }} /> EndDevice
                             </li>
                         </ul>
                     </div>
                     <div>
-                        <p>{t(($) => $.edges)}:</p>
-                        <ul className="list-none list-inside">
-                            <li style={{ color: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsParent] }}>
-                                <FontAwesomeIcon icon={faArrowRightLong} /> {t(($) => $.parent)}
+                        <p className="mb-1 font-semibold">{t(($) => $.edges)}</p>
+                        <ul className="space-y-1">
+                            <li className="flex items-baseline gap-2">
+                                <FontAwesomeIcon
+                                    icon={faArrowRightLong}
+                                    style={{ color: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsParent] }}
+                                />{" "}
+                                {t(($) => $.parent)}
                             </li>
-                            <li style={{ color: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsAChild] }}>
-                                <FontAwesomeIcon icon={faArrowRightLong} /> {t(($) => $.child)}
+                            <li className="flex items-baseline gap-2">
+                                <FontAwesomeIcon
+                                    icon={faArrowRightLong}
+                                    style={{ color: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsAChild] }}
+                                />{" "}
+                                {t(($) => $.child)}
                             </li>
-                            <li style={{ color: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsASibling] }}>
-                                <FontAwesomeIcon icon={faArrowRightLong} /> {t(($) => $.sibling)}
+                            <li className="flex items-baseline gap-2">
+                                <FontAwesomeIcon
+                                    icon={faArrowRightLong}
+                                    style={{ color: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsASibling] }}
+                                />{" "}
+                                {t(($) => $.sibling)}
                             </li>
                         </ul>
                     </div>
                 </div>
-                <p>{t(($) => $.legend_node_siblings)}</p>
-                <p>{t(($) => $.legend_node_size)}</p>
-                <p>{t(($) => $.legend_node_select)}</p>
-                <p>{t(($) => $.legend_node_fold)}</p>
-                <p>{t(($) => $.legend_edge_toggle)}</p>
+                <ul className="grid list-disc gap-x-6 gap-y-1 border-t border-base-content/10 pt-3 ps-4 text-base-content/75 @2xl:grid-cols-2">
+                    <li>{t(($) => $.legend_node_siblings)}</li>
+                    <li>{t(($) => $.legend_node_size)}</li>
+                    <li>{t(($) => $.legend_node_select)}</li>
+                    <li>{t(($) => $.legend_node_fold)}</li>
+                    <li>{t(($) => $.legend_edge_toggle)}</li>
+                </ul>
             </div>
         </details>
     );
