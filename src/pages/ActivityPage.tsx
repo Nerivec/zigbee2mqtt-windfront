@@ -51,45 +51,42 @@ export default function ActivityPage(): JSX.Element {
     return (
         <>
             <NavBarContent>
-                <div className="join">
-                    <label className="input input-sm join-item">
-                        <FontAwesomeIcon icon={faMagnifyingGlass} />
-                        <DebouncedInput
-                            onChange={setSearchTerm}
-                            placeholder={t(($) => $.search, { ns: "common" })}
-                            value={searchTerm}
-                            disabled={data.length === 0}
-                        />
-                    </label>
-                    <Button
-                        item=""
-                        onClick={setSearchTerm}
-                        className="btn btn-sm btn-square btn-warning btn-outline join-item"
-                        title={t(($) => $.clear, { ns: "common" })}
-                        disabled={searchTerm.length === 0}
-                    >
-                        <FontAwesomeIcon icon={faClose} />
-                    </Button>
-                </div>
-                <div className="join me-1">
-                    <label className="input input-sm join-item">
-                        <FontAwesomeIcon icon={faMarker} />
-                        <DebouncedInput
-                            onChange={setHighlightValue}
-                            placeholder={t(($) => $.highlight, { ns: "common" })}
-                            value={highlightValue}
-                            disabled={data.length === 0}
-                        />
-                    </label>
-                    <Button
-                        item=""
-                        onClick={setHighlightValue}
-                        className="btn btn-sm btn-square btn-warning btn-outline join-item"
-                        title={t(($) => $.clear, { ns: "common" })}
-                        disabled={highlightValue === ""}
-                    >
-                        <FontAwesomeIcon icon={faClose} />
-                    </Button>
+                <div data-expand-search className="flex min-w-0 flex-1 flex-col pb-2 sm:flex-row sm:items-center sm:gap-3 sm:pb-0">
+                    <div className="join min-w-0 flex-1 max-sm:min-h-12 max-sm:items-center">
+                        <label className="input input-sm join-item w-auto min-w-0 flex-1">
+                            <FontAwesomeIcon icon={faMagnifyingGlass} />
+                            <DebouncedInput onChange={setSearchTerm} placeholder={t(($) => $.search, { ns: "common" })} value={searchTerm} />
+                        </label>
+                        <Button
+                            item=""
+                            onClick={setSearchTerm}
+                            className="btn btn-sm btn-square btn-warning btn-outline join-item shrink-0 tooltip-bottom tooltip-end"
+                            title={t(($) => $.clear, { ns: "common" })}
+                            disabled={searchTerm.length === 0}
+                        >
+                            <FontAwesomeIcon icon={faClose} />
+                        </Button>
+                    </div>
+                    <div className="join min-w-0 sm:flex-1">
+                        <label className="input input-sm join-item w-auto min-w-0 flex-1">
+                            <FontAwesomeIcon icon={faMarker} />
+                            <DebouncedInput
+                                onChange={setHighlightValue}
+                                placeholder={t(($) => $.highlight, { ns: "common" })}
+                                value={highlightValue}
+                                disabled={data.length === 0}
+                            />
+                        </label>
+                        <Button
+                            item=""
+                            onClick={setHighlightValue}
+                            className="btn btn-sm btn-square btn-warning btn-outline join-item shrink-0 tooltip-bottom tooltip-end"
+                            title={t(($) => $.clear, { ns: "common" })}
+                            disabled={highlightValue === ""}
+                        >
+                            <FontAwesomeIcon icon={faClose} />
+                        </Button>
+                    </div>
                 </div>
             </NavBarContent>
 
@@ -114,7 +111,7 @@ export default function ActivityPage(): JSX.Element {
                                     </Link>
                                 </div>
                                 <div className="text-xs font-semibold min-w-0">
-                                    <p className="text-xs text-base-content/70 truncate">
+                                    <p className="text-xs text-base-content/70 wrap-anywhere sm:truncate">
                                         [{new Date(entry.activity.timestamp).toLocaleString()}] {entry.activity.desc}
                                     </p>
                                 </div>
