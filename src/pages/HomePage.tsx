@@ -10,6 +10,7 @@ import Activity from "../components/home-page/Activity.js";
 import DevicePeek from "../components/home-page/DevicePeek.js";
 import Hero from "../components/home-page/Hero.js";
 import { QuickFilter } from "../components/home-page/index.js";
+import SectionHeading from "../components/home-page/SectionHeading.js";
 import PopoverDropdown from "../components/PopoverDropdown.js";
 import { useColumnCount } from "../hooks/useColumnCount.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
@@ -251,40 +252,48 @@ export default function HomePage(): JSX.Element {
     return (
         <>
             <NavBarContent>
-                <PopoverDropdown name="home-visibility" buttonChildren={<FontAwesomeIcon icon={faEye} />} buttonStyle="btn-outline btn-sm">
+                <PopoverDropdown
+                    name="home-visibility"
+                    buttonChildren={<FontAwesomeIcon icon={faEye} />}
+                    buttonStyle="btn-outline btn-primary btn-sm"
+                    dropdownStyle="dropdown-bottom dropdown-start mt-0.5 self-start rounded-field border border-primary/50 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)]! p-1.5 text-base-content shadow-lg!"
+                >
                     <li>
                         <button type="button" onClick={() => setShowOverview(!showOverview)}>
-                            <FontAwesomeIcon icon={faCheck} className={showOverview ? "opacity-100" : "opacity-0"} />
+                            <FontAwesomeIcon icon={faCheck} className={showOverview ? "text-primary" : "opacity-0"} />
                             {t(($) => $.overview)}
                         </button>
                     </li>
                     <li>
                         <button type="button" onClick={() => setShowActivity(!showActivity)}>
-                            <FontAwesomeIcon icon={faCheck} className={showActivity ? "opacity-100" : "opacity-0"} />
+                            <FontAwesomeIcon icon={faCheck} className={showActivity ? "text-primary" : "opacity-0"} />
                             {t(($) => $.recent_activity)}
                         </button>
                     </li>
                     <li>
                         <button type="button" onClick={() => setShowGroupScenes(!showGroupScenes)}>
-                            <FontAwesomeIcon icon={faCheck} className={showGroupScenes ? "opacity-100" : "opacity-0"} />
+                            <FontAwesomeIcon icon={faCheck} className={showGroupScenes ? "text-primary" : "opacity-0"} />
                             {t(($) => $.group_scenes)}
                         </button>
                     </li>
                 </PopoverDropdown>
             </NavBarContent>
 
-            <div className="flex flex-col mb-5">
+            <div className="mb-5 flex flex-col gap-2">
                 {showOverview && <Hero {...data.counters} setQuickFilter={setQuickFilter} quickFilter={quickFilter} />}
 
                 {showActivity && <Activity devices={devices} maxRows={maxActivityRows} />}
 
-                <div className="divider m-0 mb-1" />
-
                 {groupScenesData.length > 0 && (
-                    <section className="mb-4 flex flex-row flex-wrap justify-center gap-2">
-                        {groupScenesData.map((data) => (
-                            <GroupScenesTile key={data.group.id} {...data} />
-                        ))}
+                    <section className="card border border-base-content/10 bg-base-200/35">
+                        <div className="card-body py-3">
+                            <SectionHeading>{t(($) => $.group_scenes)}</SectionHeading>
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-2">
+                                {groupScenesData.map((data) => (
+                                    <GroupScenesTile key={data.group.id} {...data} />
+                                ))}
+                            </div>
+                        </div>
                     </section>
                 )}
 

@@ -14,6 +14,7 @@ type SourceDotProps = Omit<FontAwesomeIconProps, "icon" | "style" | "title"> & {
     /** alwaysHideName takes precedence */
     alwaysShowName?: boolean;
     alwaysHideName?: boolean;
+    hideTooltipWhenNamed?: boolean;
     nameClassName?: string;
     namePostfix?: string;
 };
@@ -43,21 +44,30 @@ const DOT_COLORS = [
     "#BE0032",
 ];
 
-const SourceDot = memo(({ idx, className, autoHide, alwaysShowName, alwaysHideName, nameClassName, namePostfix, ...rest }: SourceDotProps) => {
-    const readyState = useAppStore(useShallow((state) => state.readyStates[idx]));
-    const showName = !alwaysHideName && (alwaysShowName || store2.get(MULTI_INSTANCE_SHOW_SOURCE_NAME_KEY, true));
+const SourceDot = memo(
+    ({ idx, className, autoHide, alwaysShowName, alwaysHideName, hideTooltipWhenNamed, nameClassName, namePostfix, ...rest }: SourceDotProps) => {
+        const readyState = useAppStore(useShallow((state) => state.readyStates[idx]));
+        const showName = !alwaysHideName && (alwaysShowName || store2.get(MULTI_INSTANCE_SHOW_SOURCE_NAME_KEY, true));
 
-    if (autoHide && !MULTI_INSTANCE) {
-        return null;
-    }
+        if (autoHide && !MULTI_INSTANCE) {
+            return null;
+        }
 
-    return (
-        <span className={`tooltip tooltip-bottom ${className ?? ""}`} data-tip={`${idx} | ${API_NAMES[idx]}`}>
-            <FontAwesomeIcon icon={CONNECTION_STATUS[readyState as keyof typeof CONNECTION_STATUS]} style={{ color: DOT_COLORS[idx] }} {...rest} />
-            {showName && <span className={`ms-1 ${nameClassName ?? ""}`}>{API_NAMES[idx]}</span>}
-            {showName && namePostfix}
-        </span>
-    );
-});
+        return (
+            <span
+                className={`tooltip tooltip-bottom ${className ?? ""}`}
+                data-tip={showName && hideTooltipWhenNamed ? undefined : `${idx} | ${API_NAMES[idx]}`}
+            >
+                <FontAwesomeIcon
+                    icon={CONNECTION_STATUS[readyState as keyof typeof CONNECTION_STATUS]}
+                    style={{ color: DOT_COLORS[idx] }}
+                    {...rest}
+                />
+                {showName && <span className={`ms-1 ${nameClassName ?? ""}`}>{API_NAMES[idx]}</span>}
+                {showName && namePostfix}
+            </span>
+        );
+    },
+);
 
 export default SourceDot;

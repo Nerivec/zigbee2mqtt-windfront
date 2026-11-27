@@ -7,6 +7,7 @@ import type { HomePageDataCounters } from "../../pages/HomePage.js";
 import { MULTI_INSTANCE } from "../../store.js";
 import Button from "../Button.js";
 import { QuickFilter } from "./index.js";
+import SectionHeading from "./SectionHeading.js";
 
 type Filter = [QuickFilter, boolean | string | number];
 
@@ -21,6 +22,11 @@ const SEARCH_TYPE_ROUTER = [QuickFilter.Type, "Router"] as const satisfies Filte
 const SEARCH_TYPE_END_DEVICE = [QuickFilter.Type, "EndDevice"] as const satisfies Filter;
 const SEARCH_TYPE_GREENPOWER = [QuickFilter.Type, "GreenPower"] as const satisfies Filter;
 const SEARCH_LQI_LOW = [QuickFilter.Lqi, 50] as const satisfies Filter;
+
+const STAT_CLASS =
+    "relative flex min-w-0 items-start justify-between gap-2 rounded-field border border-base-content/8 bg-base-100/60 px-3 py-2 wrap-anywhere";
+const STAT_TOOLTIP_CLASS =
+    "link tooltip static before:inset-x-0 before:bottom-0 before:w-full before:max-w-none before:bg-neutral/50 before:[--tt-trans:0] before:[--tt-pos:0px] before:wrap-anywhere after:hidden";
 
 const Hero = memo(
     ({
@@ -39,6 +45,14 @@ const Hero = memo(
         quickFilter,
     }: HeroProps) => {
         const { t } = useTranslation(["common", "availability", "zigbee", "settings"]);
+        const statCount = 3 + Number(MULTI_INSTANCE) + Number(anyAvailabilityEnabled) + Number(gpDevices > 0) + Number(lowLqiDevices > 0);
+        const statColumns = {
+            3: "@min-[30rem]:grid-cols-3",
+            4: "@min-[40rem]:grid-cols-4",
+            5: "@min-[30rem]:grid-cols-3 @min-[51rem]:grid-cols-5",
+            6: "@min-[30rem]:grid-cols-3 @min-[62rem]:grid-cols-6",
+            7: "@min-[30rem]:grid-cols-3 @min-[30rem]:@max-[40rem]:[&>:nth-child(6)]:col-start-1 @min-[40rem]:grid-cols-4 @min-[72rem]:grid-cols-7",
+        }[statCount];
         const onFilterClick = useCallback(
             (data: Filter) => {
                 if (data[0] === QuickFilter.Type) {
@@ -51,12 +65,12 @@ const Hero = memo(
         );
 
         return (
-            <section className="card bg-base-100 w-full">
-                <div className="card-body py-3">
-                    <h2 className="card-title">{t(($) => $.overview)}</h2>
-                    <div className="flex flex-row flex-wrap justify-center gap-y-3">
+            <section className="card w-full border border-base-content/10 bg-base-200/35">
+                <div className="card-body @container py-3">
+                    <SectionHeading>{t(($) => $.overview)}</SectionHeading>
+                    <div className={`grid grid-cols-1 gap-2 @min-[20rem]:grid-cols-2 ${statColumns}`}>
                         {MULTI_INSTANCE ? (
-                            <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                            <div className={STAT_CLASS}>
                                 <div>
                                     <div className="text-sm text-base-content/70">{t(($) => $.instances)}</div>
                                     <div className={`font-semibold text-xl ${onlineInstances === totalInstances ? "" : "text-error"}`}>
@@ -71,7 +85,7 @@ const Hero = memo(
                                 <div className="self-center">
                                     <Link
                                         to="/settings/0/health"
-                                        className="link text-primary tooltip tooltip-bottom"
+                                        className={`${STAT_TOOLTIP_CLASS} text-primary`}
                                         data-tip={t(($) => $.health, { ns: "settings" })}
                                     >
                                         <FontAwesomeIcon icon={faHeartPulse} size="xl" />
@@ -79,7 +93,7 @@ const Hero = memo(
                                 </div>
                             </div>
                         ) : null}
-                        <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                        <div className={STAT_CLASS}>
                             <div>
                                 <div className="text-sm text-base-content/70">{t(($) => $.devices)}</div>
                                 <div className="font-semibold text-xl">{totalDevices}</div>
@@ -91,7 +105,7 @@ const Hero = memo(
                             </div>
                             <div className="self-center">
                                 <Button
-                                    className={`link tooltip tooltip-bottom ${quickFilter?.[0] === SEARCH_DISABLED[0] ? "text-accent/80" : "text-primary/80"}`}
+                                    className={`${STAT_TOOLTIP_CLASS} ${quickFilter?.[0] === SEARCH_DISABLED[0] ? "text-accent/80" : "text-primary/80"}`}
                                     data-tip={`${t(($) => $.quick_search)}: ${t(($) => $.disabled, { ns: "common" })}`}
                                     onClick={onFilterClick}
                                     item={SEARCH_DISABLED}
@@ -101,7 +115,7 @@ const Hero = memo(
                             </div>
                         </div>
                         {anyAvailabilityEnabled ? (
-                            <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                            <div className={STAT_CLASS}>
                                 <div>
                                     <div className="text-sm text-base-content/70">{t(($) => $.online, { ns: "availability" })}</div>
                                     <div className="font-semibold text-xl">
@@ -115,7 +129,7 @@ const Hero = memo(
                                 </div>
                                 <div className="self-center">
                                     <Button
-                                        className={`link tooltip tooltip-bottom ${quickFilter?.[0] === SEARCH_AVAILABILITY_OFFLINE[0] ? "text-accent" : "text-primary"}`}
+                                        className={`${STAT_TOOLTIP_CLASS} ${quickFilter?.[0] === SEARCH_AVAILABILITY_OFFLINE[0] ? "text-accent" : "text-primary"}`}
                                         data-tip={`${t(($) => $.quick_search)}: ${t(($) => $.offline, { ns: "availability" })}`}
                                         onClick={onFilterClick}
                                         item={SEARCH_AVAILABILITY_OFFLINE}
@@ -131,14 +145,14 @@ const Hero = memo(
                                 </div>
                             </div>
                         ) : null}
-                        <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                        <div className={STAT_CLASS}>
                             <div>
                                 <div className="text-sm text-base-content/70">{t(($) => $.Router, { ns: "zigbee" })}</div>
                                 <div className="font-semibold text-xl">{routers}</div>
                             </div>
                             <div className="self-center">
                                 <Button
-                                    className={`link tooltip tooltip-bottom ${quickFilter?.[0] === SEARCH_TYPE_ROUTER[0] && quickFilter[1] === SEARCH_TYPE_ROUTER[1] ? "text-accent/80" : "text-primary/80"}`}
+                                    className={`${STAT_TOOLTIP_CLASS} ${quickFilter?.[0] === SEARCH_TYPE_ROUTER[0] && quickFilter[1] === SEARCH_TYPE_ROUTER[1] ? "text-accent/80" : "text-primary/80"}`}
                                     data-tip={`${t(($) => $.quick_search)}: ${t(($) => $.Router, { ns: "zigbee" })}`}
                                     onClick={onFilterClick}
                                     item={SEARCH_TYPE_ROUTER}
@@ -147,14 +161,14 @@ const Hero = memo(
                                 </Button>
                             </div>
                         </div>
-                        <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                        <div className={STAT_CLASS}>
                             <div>
                                 <div className="text-sm text-base-content/70">{t(($) => $.EndDevice, { ns: "zigbee" })}</div>
                                 <div className="font-semibold text-xl">{endDevices}</div>
                             </div>
                             <div className="self-center">
                                 <Button
-                                    className={`link tooltip tooltip-bottom ${quickFilter?.[0] === SEARCH_TYPE_END_DEVICE[0] && quickFilter[1] === SEARCH_TYPE_END_DEVICE[1] ? "text-accent/80" : "text-primary/80"}`}
+                                    className={`${STAT_TOOLTIP_CLASS} ${quickFilter?.[0] === SEARCH_TYPE_END_DEVICE[0] && quickFilter[1] === SEARCH_TYPE_END_DEVICE[1] ? "text-accent/80" : "text-primary/80"}`}
                                     data-tip={`${t(($) => $.quick_search)}: ${t(($) => $.EndDevice, { ns: "zigbee" })}`}
                                     onClick={onFilterClick}
                                     item={SEARCH_TYPE_END_DEVICE}
@@ -164,7 +178,7 @@ const Hero = memo(
                             </div>
                         </div>
                         {gpDevices > 0 && (
-                            <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                            <div className={STAT_CLASS}>
                                 <div>
                                     <div className="text-sm text-base-content/70">
                                         {t(($) => $.Router, { ns: "zigbee" })} - {t(($) => $.GreenPower, { ns: "zigbee" })}
@@ -173,7 +187,7 @@ const Hero = memo(
                                 <div className="font-semibold text-xl">{gpDevices}</div>
                                 <div className="self-center">
                                     <Button
-                                        className={`link tooltip tooltip-bottom ${quickFilter?.[0] === SEARCH_TYPE_GREENPOWER[0] && quickFilter[1] === SEARCH_TYPE_GREENPOWER[1] ? "text-accent" : "text-primary"}`}
+                                        className={`${STAT_TOOLTIP_CLASS} ${quickFilter?.[0] === SEARCH_TYPE_GREENPOWER[0] && quickFilter[1] === SEARCH_TYPE_GREENPOWER[1] ? "text-accent" : "text-primary"}`}
                                         data-tip={`${t(($) => $.quick_search)}: ${t(($) => $.GreenPower, { ns: "zigbee" })}`}
                                         onClick={onFilterClick}
                                         item={SEARCH_TYPE_GREENPOWER}
@@ -184,7 +198,7 @@ const Hero = memo(
                             </div>
                         )}
                         {lowLqiDevices > 0 && (
-                            <div className="flex flex-row w-36 xl:w-48 px-2 py-1 gap-3 justify-center border-dashed border-s border-e border-current/25">
+                            <div className={STAT_CLASS}>
                                 <div>
                                     <div className="text-sm text-base-content/70">{t(($) => $.low_lqi, { ns: "zigbee" })}</div>
                                     <div className="font-semibold text-xl text-error">{lowLqiDevices}</div>
@@ -192,7 +206,7 @@ const Hero = memo(
                                 </div>
                                 <div className="self-center">
                                     <Button
-                                        className={`link tooltip tooltip-bottom ${quickFilter?.[0] === SEARCH_LQI_LOW[0] ? "text-accent" : "text-primary"}`}
+                                        className={`${STAT_TOOLTIP_CLASS} ${quickFilter?.[0] === SEARCH_LQI_LOW[0] ? "text-accent" : "text-primary"}`}
                                         data-tip={`${t(($) => $.quick_search)}: ${t(($) => $.low_lqi, { ns: "zigbee" })}`}
                                         onClick={onFilterClick}
                                         item={SEARCH_LQI_LOW}
