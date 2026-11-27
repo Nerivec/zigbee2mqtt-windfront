@@ -18,7 +18,7 @@ import {
     faWaveSquare,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { type JSX, memo, useEffect, useMemo, useRef, useState } from "react";
+import { type JSX, memo, type TouchEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, type NavLinkRenderProps } from "react-router";
 import store2 from "store2";
@@ -41,6 +41,7 @@ const isNavActive = ({ isActive }: NavLinkRenderProps) => `py-2.5 leading-none l
 const AppLayout = memo(({ children }: AppLayoutProps) => {
     const { t } = useTranslation(["navbar", "common"]);
     const sidebarDrawerCheckboxRef = useRef<HTMLInputElement | null>(null);
+    const swipeStart = useRef<{ x: number; y: number } | null>(null);
     const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(store2.get(SIDEBAR_COLLAPSED_KEY, false));
     const [showNotifications, setShowNotifications] = useState(false);
 
@@ -80,11 +81,49 @@ const AppLayout = memo(({ children }: AppLayoutProps) => {
 
     const linkLabelLargeClassName = `hidden ${sidebarCollapsed ? "lg:hidden" : "lg:inline"}`;
 
+    const onSidebarSwipeStart = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        swipeStart.current =
+            event.touches.length === 1 &&
+            touch.clientX <= 28 &&
+            !sidebarDrawerCheckboxRef.current?.checked &&
+            !showNotifications &&
+            !(event.target instanceof Element && event.target.closest(".drawer-side")) &&
+            !window.matchMedia("(min-width: 1024px)").matches
+                ? { x: touch.clientX, y: touch.clientY }
+                : null;
+    };
+
+    const onSidebarSwipeEnd = (event: TouchEvent) => {
+        const start = swipeStart.current;
+        swipeStart.current = null;
+
+        if (!start || event.touches.length !== 0 || !sidebarDrawerCheckboxRef.current) {
+            return;
+        }
+
+        const touch = event.changedTouches[0];
+        const distanceX = touch.clientX - start.x;
+        const distanceY = Math.abs(touch.clientY - start.y);
+
+        if (distanceX >= 64 && distanceX > distanceY * 2) {
+            setSidebarCollapsed(false);
+            sidebarDrawerCheckboxRef.current.checked = true;
+        }
+    };
+
     return (
         <NavBarProvider>
             <div className="drawer lg:drawer-open">
                 <input ref={sidebarDrawerCheckboxRef} id="sidebar-drawer" type="checkbox" className="drawer-toggle" />
-                <div className="drawer-content">
+                <div
+                    className="drawer-content"
+                    onTouchStart={onSidebarSwipeStart}
+                    onTouchEnd={onSidebarSwipeEnd}
+                    onTouchCancel={() => {
+                        swipeStart.current = null;
+                    }}
+                >
                     <div className="drawer drawer-end w-auto">
                         <input id="notifications-drawer" type="checkbox" className="drawer-toggle" />
                         <div className="drawer-content flex flex-col min-h-screen">

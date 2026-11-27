@@ -1,6 +1,14 @@
 import { type CSSProperties, type HTMLAttributes, type MouseEvent, memo, type ReactElement, useCallback } from "react";
 import Button from "./Button.js";
 
+export const supportsAnchoredPopover =
+    typeof HTMLElement !== "undefined" &&
+    typeof HTMLElement.prototype.togglePopover === "function" &&
+    typeof CSS !== "undefined" &&
+    CSS.supports("anchor-name", "--dropdown-trigger") &&
+    CSS.supports("position-anchor", "--dropdown-trigger") &&
+    CSS.supports("position-area", "block-end span-inline-start");
+
 interface PopoverDropdownProps extends HTMLAttributes<HTMLUListElement> {
     name: string;
     /** If `ReactElement`, expected to be `<FontAwesomeIcon />`. */

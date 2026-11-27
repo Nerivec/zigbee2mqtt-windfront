@@ -335,6 +335,7 @@ const ICON_MAP: Record<string, IconDefinition> = {
     minute: faClock,
     time_format: faClock,
     time: faClock,
+    keep_time: faClock,
     uptime: faClock,
     interval: faClock,
     duration: faClock,
@@ -669,7 +670,7 @@ export const getLinkQualityIcon = (linkQuality: number | undefined): [IconDefini
     return [faSignal, className];
 };
 
-export const getFeatureIcon = (name: string, value: unknown, unit?: unknown): [IconDefinition, string] => {
+export const getFeatureIcon = (name: string, value: unknown, unit?: unknown, fallback?: IconDefinition): [IconDefinition, string] => {
     let icon: IconDefinition | undefined;
     let className = "";
     name = name.replace("analog_in_", "").replace("analog_out_", "");
@@ -806,7 +807,7 @@ export const getFeatureIcon = (name: string, value: unknown, unit?: unknown): [I
 
     icon = ICON_MAP[name];
 
-    return icon ? [icon, className] : [faCircle, "opacity-0"];
+    return icon ? [icon, className] : fallback ? [fallback, "text-base-content/50"] : [faCircle, "opacity-0"];
 };
 
 export const getFeatureKey = (feature: FeatureWithAnySubFeatures) =>

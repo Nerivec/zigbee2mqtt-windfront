@@ -1,4 +1,4 @@
-import { faRightLong } from "@fortawesome/free-solid-svg-icons";
+import { faRightLong, faSliders } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type JSX, memo, type PropsWithChildren, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ type Props = Omit<BaseWithSubFeaturesProps<FeatureWithAnySubFeatures>, "feature"
         features: FeatureWithAnySubFeatures[];
         lastSeenConfig: LastSeenConfig;
         endpoint?: number;
+        compactActions?: boolean;
     }>;
 
 const DeviceCard = memo(
@@ -34,9 +35,12 @@ const DeviceCard = memo(
         lastSeenConfig,
         features,
         featureWrapperClass,
+        compactActions,
         children,
     }: Props) => {
         const { t } = useTranslation(["zigbee", "common"]);
+        const exposesPath = `/device/${sourceIdx}/${device.ieee_address}/exposes`;
+        const exposesLabel = t(($) => $.exposes, { ns: "common" });
         const endpointName = endpoint != null ? device.endpoints[endpoint]?.name : undefined;
         const displayedFeatures = useMemo(() => {
             const elements: JSX.Element[] = [];
@@ -94,27 +98,47 @@ const DeviceCard = memo(
                             )}
                         </div>
                     </div>
-                    <div className="text-sm w-full p-2">{displayedFeatures}</div>
-                    <div className="flex flex-row justify-end mb-2">
-                        <Link to={`/device/${sourceIdx}/${device.ieee_address}/exposes`} className="btn btn-xs">
-                            {t(($) => $.exposes, { ns: "common" })} <FontAwesomeIcon icon={faRightLong} size="lg" />
-                        </Link>
+                    <div className={`w-full p-2 text-sm${compactActions ? " border-y border-dashed border-base-content/20" : ""}`}>
+                        {displayedFeatures}
                     </div>
+                    {!compactActions && (
+                        <div className="flex flex-row justify-end mb-2">
+                            <Link to={exposesPath} className="btn btn-xs">
+                                {exposesLabel} <FontAwesomeIcon icon={faRightLong} size="lg" />
+                            </Link>
+                        </div>
+                    )}
                 </div>
-                <div className="flex flex-row flex-wrap gap-1 mx-2 mb-2 justify-around items-center">
-                    <span className="badge badge-soft badge-ghost cursor-default tooltip" data-tip={t(($) => $.lqi)}>
-                        <Lqi value={deviceState.linkquality as number | undefined} />
-                    </span>
-                    <span className="badge badge-soft badge-ghost cursor-default tooltip" data-tip={t(($) => $.power)}>
-                        <PowerSource
-                            device={device}
-                            batteryPercent={deviceState.battery as number}
-                            batteryState={deviceState.battery_state as string}
-                            batteryLow={deviceState.battery_low as boolean}
-                            showLevel
-                        />
-                    </span>
-                    {children}
+                <div className={`mb-2 flex flex-wrap items-center ${compactActions ? "mx-4 gap-2" : "mx-2 justify-around gap-1"}`}>
+                    <div className={compactActions ? "flex items-center gap-2" : "contents"}>
+                        <span className="badge badge-soft badge-ghost cursor-default tooltip" data-tip={t(($) => $.lqi)}>
+                            <Lqi value={deviceState.linkquality as number | undefined} />
+                        </span>
+                        <span className="badge badge-soft badge-ghost cursor-default tooltip" data-tip={t(($) => $.power)}>
+                            <PowerSource
+                                device={device}
+                                batteryPercent={deviceState.battery as number}
+                                batteryState={deviceState.battery_state as string}
+                                batteryLow={deviceState.battery_low as boolean}
+                                showLevel
+                            />
+                        </span>
+                    </div>
+                    {compactActions ? (
+                        <div className="ms-auto flex items-center gap-2">
+                            <Link
+                                to={exposesPath}
+                                className="btn btn-sm btn-square btn-outline btn-primary tooltip"
+                                aria-label={exposesLabel}
+                                data-tip={exposesLabel}
+                            >
+                                <FontAwesomeIcon icon={faSliders} />
+                            </Link>
+                            {children}
+                        </div>
+                    ) : (
+                        children
+                    )}
                 </div>
             </>
         );

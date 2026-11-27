@@ -272,7 +272,7 @@ export default function Dashboard() {
     return (
         <>
             <NavBarContent>
-                <TableSearch {...table} />
+                <TableSearch {...table} expandSearch />
             </NavBarContent>
 
             <div>

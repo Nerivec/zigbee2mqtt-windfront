@@ -1,6 +1,9 @@
-import { type ChangeEvent, memo, useCallback } from "react";
+import { faCaretDown, faCheck } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { type ChangeEvent, createContext, memo, useCallback, useContext, useId } from "react";
 import { useTranslation } from "react-i18next";
 import Button from "../Button.js";
+import PopoverDropdown, { supportsAnchoredPopover } from "../PopoverDropdown.js";
 import DisplayValue from "../value-decorators/DisplayValue.js";
 
 export type ValueWithLabel = {
@@ -10,6 +13,8 @@ export type ValueWithLabel = {
 };
 
 export type ValueWithLabelOrPrimitive = ValueWithLabel | number | string;
+
+export const EnumPopoverContext = createContext(false);
 
 type EnumProps = {
     value?: ValueWithLabelOrPrimitive;
@@ -26,15 +31,55 @@ const EnumEditor = memo((props: EnumProps) => {
     const { onChange, values, value, minimal } = props;
     const { t } = useTranslation("common");
     const primitiveValue = isPrimitive(value);
+    const usePopover = useContext(EnumPopoverContext);
+    const popoverName = `enum-${useId().replaceAll(":", "")}`;
+    const currentValue = primitiveValue ? value : value?.value;
 
     const onSelectChange = useCallback(
         async (e: ChangeEvent<HTMLSelectElement>) => {
-            const selectedValue = values.find((v) => (isPrimitive(v) ? v === e.target.value : v.value === Number.parseInt(e.target.value, 10)));
-
-            await onChange(selectedValue);
+            const selectedValue = values.find((v) => String(isPrimitive(v) ? v : v.value) === e.target.value);
+            if (selectedValue !== undefined) {
+                await onChange(selectedValue);
+            }
         },
         [values, onChange],
     );
+
+    if (minimal && usePopover && supportsAnchoredPopover) {
+        const selected = values.find((v) => String(isPrimitive(v) ? v : v.value) === String(currentValue));
+
+        return (
+            <PopoverDropdown
+                name={popoverName}
+                buttonStyle="btn-outline border-base-content/25"
+                buttonChildren={
+                    <span className="inline-flex items-center gap-1">
+                        {selected == null ? t(($) => $.select_value) : isPrimitive(selected) ? selected : selected.name}
+                        <FontAwesomeIcon icon={faCaretDown} />
+                    </span>
+                }
+                dropdownStyle="dropdown-bottom dropdown-end mt-[3px] min-w-24! max-w-[calc(100dvw-1rem)] max-h-[min(16rem,50dvh)]! flex-nowrap overflow-y-auto rounded-field border border-primary/45 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)]! p-1 text-base-content shadow-lg! [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
+            >
+                {values.map((v) => {
+                    const primitive = isPrimitive(v);
+
+                    return (
+                        <li key={primitive ? v : v.name}>
+                            <button
+                                type="button"
+                                aria-pressed={v === selected}
+                                className="wrap-anywhere aria-pressed:bg-primary/20"
+                                onClick={v === selected ? undefined : () => onChange(v)}
+                            >
+                                <FontAwesomeIcon icon={faCheck} className={v === selected ? "text-primary" : "invisible"} />
+                                {primitive ? v : v.name}
+                            </button>
+                        </li>
+                    );
+                })}
+            </PopoverDropdown>
+        );
+    }
 
     return minimal ? (
         <select className="select" onChange={onSelectChange} value={(primitiveValue ? value : value?.value) ?? ""}>

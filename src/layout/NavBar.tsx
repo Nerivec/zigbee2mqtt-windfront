@@ -18,11 +18,11 @@ const NavBar = memo(({ setSidebarCollapsed, showNotifications, setShowNotificati
     const notificationsAlert = useAppStore((state) => state.notificationsAlert);
 
     return (
-        <div className="navbar bg-base-200 shadow w-full">
-            <div className="flex flex-row items-center gap-1 w-full">
+        <div className="navbar bg-base-200 shadow w-full gap-3 max-sm:has-[[data-expand-search]]:items-start">
+            <div className="flex min-w-0 flex-1 flex-row items-center gap-1 max-sm:has-[[data-expand-search]]:items-start">
                 <label
                     htmlFor="sidebar-drawer"
-                    className="btn btn-ghost lg:hidden"
+                    className="btn btn-ghost lg:hidden max-sm:[&:has(+[data-expand-search])]:mt-1"
                     aria-label="show sidebar"
                     onClick={() => setSidebarCollapsed(false)}
                 >
@@ -31,7 +31,7 @@ const NavBar = memo(({ setSidebarCollapsed, showNotifications, setShowNotificati
                 {content}
             </div>
 
-            <div className="flex flex-row flex-wrap gap-1 items-center ml-auto">
+            <div className="flex shrink-0 items-center max-sm:[.navbar:has([data-expand-search])_&]:mt-2">
                 <label
                     htmlFor="notifications-drawer"
                     className="drawer-button btn btn-sm btn-outline btn-primary tooltip tooltip-left"
