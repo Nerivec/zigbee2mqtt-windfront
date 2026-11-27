@@ -42,7 +42,7 @@ export default function Exposes({ sourceIdx, device }: ExposesProps) {
     );
 
     return device.definition?.exposes?.length ? (
-        <div className="list bg-base-100">
+        <div className="@container/device-exposes list min-w-0 rounded-field border border-base-content/10 bg-base-200/30 [&_.btn.tooltip]:tooltip-end [&_.btn.tooltip:before]:max-w-40 [&_.btn.tooltip:before]:whitespace-normal">
             {device.definition.exposes.map((expose) => (
                 <Feature
                     key={getFeatureKey(expose)}

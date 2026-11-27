@@ -64,19 +64,19 @@ const RecallRemove = memo(({ sourceIdx, target }: RecallRemoveProps) => {
     );
 
     return (
-        <>
+        <div className="@container">
             <h2 className="text-lg font-semibold">{t(($) => $.manage_scenes_header)}</h2>
             <div className="mb-3">
                 <ScenePicker onSceneSelected={onSceneSelected} scenes={scenes} />
             </div>
-            <div className="join join-horizontal w-full">
-                <Button disabled={!scene} onClick={onRecallClick} className="btn btn-success join-item flex-1">
+            <div className="grid w-full gap-2 @min-[23rem]:grid-cols-3">
+                <Button disabled={!scene} onClick={onRecallClick} className="btn btn-success h-auto min-h-10 whitespace-normal py-2">
                     {t(($) => $.recall)}
                 </Button>
                 <ConfirmButton
                     disabled={!scene}
                     onClick={onRemoveClick}
-                    className="btn btn-error join-item flex-1"
+                    className="btn btn-error h-auto min-h-10 whitespace-normal py-2"
                     title={t(($) => $.remove, { ns: "common" })}
                     modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                     modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -85,7 +85,7 @@ const RecallRemove = memo(({ sourceIdx, target }: RecallRemoveProps) => {
                 </ConfirmButton>
                 <ConfirmButton
                     onClick={onRemoveAllClick}
-                    className="btn btn-error btn-outline join-item flex-1"
+                    className="btn btn-error btn-outline h-auto min-h-10 whitespace-normal py-2"
                     title={t(($) => $.remove_all)}
                     modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                     modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -93,7 +93,7 @@ const RecallRemove = memo(({ sourceIdx, target }: RecallRemoveProps) => {
                     {t(($) => $.remove_all)}
                 </ConfirmButton>
             </div>
-        </>
+        </div>
     );
 });
 

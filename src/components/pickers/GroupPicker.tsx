@@ -1,7 +1,7 @@
 import { memo, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Select, { type SingleValue } from "react-select";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_CLASSNAMES } from "../../consts.js";
 import type { AppState } from "../../store.js";
 import type { BaseSelectOption, Group } from "../../types.js";
 
@@ -10,10 +10,11 @@ interface GroupPickerProps {
     label?: string;
     required?: boolean;
     disabled?: boolean;
+    themedMenu?: boolean;
     onChange(group?: Group): void;
 }
 
-const GroupPicker = memo(({ groups, label, required, disabled, onChange }: GroupPickerProps) => {
+const GroupPicker = memo(({ groups, label, required, disabled, onChange, themedMenu }: GroupPickerProps) => {
     const { t } = useTranslation("common");
 
     const onSelectHandler = useCallback(
@@ -49,8 +50,9 @@ const GroupPicker = memo(({ groups, label, required, disabled, onChange }: Group
                 isSearchable
                 isDisabled={disabled}
                 onChange={onSelectHandler}
-                className="min-w-64"
-                classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+                className={themedMenu ? "min-w-0 w-full" : "min-w-64"}
+                menuPlacement={themedMenu ? "auto" : undefined}
+                classNames={themedMenu ? REACT_SELECT_THEMED_CLASSNAMES : REACT_SELECT_DEFAULT_CLASSNAMES}
             />
         </fieldset>
     );

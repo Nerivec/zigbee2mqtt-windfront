@@ -17,16 +17,16 @@ const DeviceControlUpdateDesc = memo(({ device, setDeviceDescription }: DeviceCo
 
     return (
         <Button<void>
-            className={`btn btn-link btn-md ${device.description ? "btn-square" : ""} tooltip-bottom`}
+            className="btn btn-outline btn-primary btn-sm h-auto min-h-8 max-w-full whitespace-normal py-1"
             onClick={async () =>
                 await NiceModal.show(UpdateDeviceDescModal, {
                     device,
                     setDeviceDescription,
                 })
             }
-            title={t(($) => $.edit_description)}
         >
-            {device.description ? <FontAwesomeIcon icon={faEdit} /> : t(($) => $.edit_description)}
+            <FontAwesomeIcon icon={faEdit} className="shrink-0" />
+            {t(($) => $.edit_description)}
         </Button>
     );
 });

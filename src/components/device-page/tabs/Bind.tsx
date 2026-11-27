@@ -1,4 +1,16 @@
-import { arrow, FloatingArrow, FloatingPortal, offset, shift, useClick, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import {
+    arrow,
+    FloatingArrow,
+    FloatingPortal,
+    offset,
+    shift,
+    size,
+    useClick,
+    useDismiss,
+    useFloating,
+    useInteractions,
+    useRole,
+} from "@floating-ui/react";
 import { faClose, faPlus, faTrashCan } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type JSX, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -44,7 +56,17 @@ const BindingEndpointSection = memo(({ endpointId, rules, devices, groups, sourc
         open: isAddOpen,
         onOpenChange: setIsAddOpen,
         placement: "bottom-end",
-        middleware: [offset(8), shift({ padding: 16, crossAxis: true }), arrow({ element: arrowRef })],
+        middleware: [
+            offset(8),
+            shift({ padding: 16, crossAxis: true }),
+            size({
+                padding: 16,
+                apply({ availableHeight, elements }) {
+                    elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+                },
+            }),
+            arrow({ element: arrowRef }),
+        ],
         strategy: "fixed",
         transform: false,
     });
@@ -73,11 +95,11 @@ const BindingEndpointSection = memo(({ endpointId, rules, devices, groups, sourc
     );
 
     return (
-        <section className="card bg-base-200 card-border border-base-200 shadow-sm">
+        <section className="card card-border min-w-0 border-base-content/10 bg-base-200/50">
             <div className="card-body p-3">
-                <div className="card-title flex flex-wrap gap-2 items-center justify-between">
+                <div className="card-title flex-wrap gap-2 border-b border-base-content/10 pb-2 text-base">
                     {t(($) => $.source_endpoint, { ns: "common" })} {endpointId}
-                    <button ref={refs.setReference} type="button" className="btn btn-primary btn-outline btn-sm" {...getReferenceProps()}>
+                    <button ref={refs.setReference} type="button" className="btn btn-primary btn-outline btn-sm ms-auto" {...getReferenceProps()}>
                         <FontAwesomeIcon icon={faPlus} />
                         <span>{t(($) => $.add, { ns: "common" })}</span>
                     </button>
@@ -92,6 +114,7 @@ const BindingEndpointSection = memo(({ endpointId, rules, devices, groups, sourc
                             groups={groups}
                             device={device}
                             devices={devices}
+                            responsive
                             showDivider={index < rules.length - 1}
                             onApply={handleApply}
                         />
@@ -106,10 +129,10 @@ const BindingEndpointSection = memo(({ endpointId, rules, devices, groups, sourc
                             ref={refs.setFloating}
                             style={floatingStyles}
                             {...getFloatingProps({
-                                className: "card bg-base-200 shadow-lg border border-base-300 w-[min(32rem,calc(100vw-2.5rem))] max-h-[90vh] z-11",
+                                className: "@container card bg-base-200 shadow-lg border border-base-300 w-[min(32rem,calc(100vw-2.5rem))] z-11",
                             })}
                         >
-                            <div className="card-body py-2">
+                            <div className="card-body min-h-0 overflow-y-auto p-3">
                                 <div className="flex items-center justify-between">
                                     <h4 className="card-title">
                                         {t(($) => $.add, { ns: "common" })}: {t(($) => $.source_endpoint, { ns: "common" })} {endpointId}
@@ -124,6 +147,7 @@ const BindingEndpointSection = memo(({ endpointId, rules, devices, groups, sourc
                                     groups={groups}
                                     device={device}
                                     devices={devices}
+                                    responsive
                                     showDivider={false}
                                     onApply={handleApply}
                                 />
@@ -178,9 +202,9 @@ export default function Bind({ sourceIdx, device }: BindProps): JSX.Element {
 
     return (
         <div className="flex flex-col w-full gap-3">
-            <div className="flex flex-row flex-wrap gap-3">
+            <div className="grid gap-2 @lg:grid-cols-2">
                 <ConfirmButton
-                    className="btn btn-outline btn-error"
+                    className="btn btn-outline btn-error h-auto min-h-10 whitespace-normal py-2"
                     item={[sourceIdx, device.ieee_address, [device.ieee_address]]}
                     onClick={onClear}
                     title={t(($) => $.clear_self_as_source)}
@@ -191,7 +215,7 @@ export default function Bind({ sourceIdx, device }: BindProps): JSX.Element {
                     {t(($) => $.clear_self_as_source)}
                 </ConfirmButton>
                 <ConfirmButton
-                    className="btn btn-outline btn-error"
+                    className="btn btn-outline btn-error h-auto min-h-10 whitespace-normal py-2"
                     item={[sourceIdx, device.ieee_address, ["0xffffffffffffffff"]]}
                     onClick={onClear}
                     title={t(($) => $.clear_all)}

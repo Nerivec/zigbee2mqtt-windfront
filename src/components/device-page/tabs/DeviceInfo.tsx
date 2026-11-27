@@ -134,7 +134,7 @@ ${JSON.stringify(bridgeHealth.devices[device.ieee_address] ?? {})}
             target="_blank"
             rel="noopener noreferrer"
             to={`${Z2M_NEW_GITHUB_ISSUE_URL}?${new URLSearchParams(githubUrlParams).toString()}`}
-            className="btn btn-ghost"
+            className="btn btn-outline btn-primary"
         >
             {t(($) => $.report_problem)}
         </Link>
@@ -250,12 +250,12 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
     }, [device.interview_state]);
 
     return (
-        <div className="card lg:card-side bg-base-100">
-            <figure className="w-64 h-64" style={{ overflow: "visible" }}>
+        <div className="grid min-w-0 items-start gap-4 @2xl:grid-cols-[minmax(8rem,1fr)_3fr]">
+            <figure className="mx-auto flex size-36 items-center justify-center @2xl:h-auto @2xl:w-full @2xl:max-w-64 @2xl:aspect-square">
                 <DeviceImage device={device} otaState={deviceState.update?.state} disabled={device.disabled} noIndicator />
             </figure>
-            <div className="card-body py-0 px-3">
-                <h2 className="card-title">
+            <div className="flex min-w-0 flex-col gap-3">
+                <h2 className="card-title flex-wrap wrap-anywhere">
                     {device.friendly_name}
                     <DeviceControlEditName
                         sourceIdx={sourceIdx}
@@ -282,17 +282,17 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                             <SubmitConverterLink sourceIdx={sourceIdx} device={device} />
                         </span>
                     )}
-                    <span className="badge opacity-70 tooltip tooltip-bottom" data-tip={device.interview_state}>
+                    <span className="badge opacity-70 tooltip tooltip-bottom tooltip-end" data-tip={device.interview_state}>
                         {t(($) => $.interview_state)}: {deviceInterviewState}
                     </span>
                 </div>
-                <div className="flex flex-row flex-wrap items-center text-wrap break-all text-base-content/70">
+                <div className="flex flex-row flex-wrap items-center gap-2 text-wrap wrap-anywhere text-base-content/70">
                     {device.description || ""}
                     <DeviceControlUpdateDesc device={device} setDeviceDescription={setDeviceDescription} />
                 </div>
-                <div className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-2 text-wrap">
+                <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-3 border-t border-base-content/10 pt-3 text-sm wrap-anywhere">
                     <div className="font-semibold text-base-content/70">{t(($) => $.type)}</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold">{device.type}</p>
                         <p className="text-base-content/50">
                             {device.type === "GreenPower"
@@ -310,11 +310,11 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         </p>
                     </div>
                     <div className="font-semibold text-base-content/70">{t(($) => $.ieee_address)}</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold font-mono">{device.ieee_address}</p>
                         <p className="text-base-content/50">
-                            <span className="tooltip tooltip-bottom">
-                                <span className="tooltip-content">
+                            <span className="tooltip tooltip-bottom max-w-full whitespace-normal [&>.tooltip-content]:start-auto [&>.tooltip-content]:end-0 [&>.tooltip-content]:translate-x-0">
+                                <span className="tooltip-content max-w-44 whitespace-normal">
                                     Organizationally Unique Identifier
                                     <br />
                                     (IEEE Vendor Prefix)
@@ -324,9 +324,12 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         </p>
                     </div>
                     <div className="font-semibold text-base-content/70">{t(($) => $.network_address)}</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold">
-                            <span className="tooltip tooltip-bottom" data-tip={t(($) => $.network_address_hex)}>
+                            <span
+                                className="tooltip tooltip-bottom tooltip-end before:max-w-40 before:whitespace-normal"
+                                data-tip={t(($) => $.network_address_hex)}
+                            >
                                 <span className="font-mono">{toHex(device.network_address)}</span>
                             </span>
                         </p>
@@ -335,16 +338,19 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         </p>
                     </div>
                     <div className="font-semibold text-base-content/70">{t(($) => $.zigbee_model)}</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold break-all">{device.model_id}</p>
                         <p className="text-base-content/50">
-                            <span className="tooltip tooltip-bottom" data-tip={t(($) => $.zigbee_manufacturer)}>
+                            <span
+                                className="tooltip tooltip-bottom tooltip-end before:max-w-40 before:whitespace-normal"
+                                data-tip={t(($) => $.zigbee_manufacturer)}
+                            >
                                 {device.manufacturer}
                             </span>
                         </p>
                     </div>
                     <div className="font-semibold text-base-content/70">{t(($) => $.definition, { ns: "common" })} (Zigbee2MQTT)</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold break-all">
                             <DefinitionLink supported={device.supported} definitionModel={device.definition?.model} icon />
                             {device.definition?.version && device.definition.version !== "0.0.0" ? ` (v${device.definition.version})` : null}
@@ -358,7 +364,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                     {device.software_build_id ? (
                         <>
                             <div className="font-semibold text-base-content/70">{t(($) => $.firmware_id)}</div>
-                            <div className="min-w-0">
+                            <div className="min-w-0 text-end">
                                 <p className="font-mono font-semibold">{device.software_build_id || "N/A"}</p>
                                 <p className="font-mono text-base-content/50">{device.date_code || "N/A"}</p>
                             </div>
@@ -367,7 +373,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                     {canOta ? (
                         <>
                             <div className="font-semibold text-base-content/70">{t(($) => $.firmware_version, { ns: "ota" })}</div>
-                            <div className="min-w-0">
+                            <div className="min-w-0 text-end">
                                 <p className="font-semibold">
                                     {deviceState.update?.installed_version ? (
                                         <span className="font-mono">{deviceState.update.installed_version}</span>
@@ -398,7 +404,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         </>
                     ) : null}
                     <div className="font-semibold text-base-content/70">{t(($) => $.last_seen)}</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold">
                             <LastSeen
                                 config={bridgeConfig.advanced.last_seen}
@@ -420,7 +426,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                     {deviceRecentActivity && (
                         <>
                             <div className="font-semibold text-base-content/70">{t(($) => $.recent_activity, { ns: "common" })}</div>
-                            <div className="min-w-0">
+                            <div className="min-w-0 text-end">
                                 <p className="font-semibold break-all">
                                     <SourceDot idx={sourceIdx} autoHide />
                                     {deviceRecentActivity.desc}
@@ -430,7 +436,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         </>
                     )}
                     <div className="font-semibold text-base-content/70">MQTT</div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 text-end">
                         <p className="font-semibold break-all">
                             {bridgeConfig.mqtt.base_topic}/{device.friendly_name}
                         </p>
@@ -439,7 +445,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                     {MULTI_INSTANCE && (
                         <>
                             <div className="font-semibold text-base-content/70">{t(($) => $.source, { ns: "common" })}</div>
-                            <div className="min-w-0">
+                            <div className="min-w-0 text-end">
                                 <p className="font-semibold">
                                     <SourceDot idx={sourceIdx} alwaysShowName />
                                 </p>
@@ -448,8 +454,8 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         </>
                     )}
                 </div>
-                <div className="card-actions justify-center md:justify-end mt-2 me-4">
-                    {<ReportProblemLink sourceIdx={sourceIdx} device={device} />}
+                <div className="card-actions flex-wrap justify-end gap-2 border-t border-base-content/10 pt-3">
+                    <ReportProblemLink sourceIdx={sourceIdx} device={device} />
                     <DeviceControlGroup
                         sourceIdx={sourceIdx}
                         device={device}
@@ -457,6 +463,7 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
                         homeassistantEnabled={homeassistantEnabled}
                         renameDevice={renameDevice}
                         configureDevice={configureDevice}
+                        btnClassName="tooltip-end before:max-w-40 md:before:max-w-48"
                         interviewDevice={interviewDevice}
                         removeDevice={removeDevice}
                     />

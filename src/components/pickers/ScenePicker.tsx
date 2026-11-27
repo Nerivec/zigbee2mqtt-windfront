@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import CreatableSelect from "react-select/creatable";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_THEMED_CLASSNAMES } from "../../consts.js";
 import type { BaseSelectOption, Scene } from "../../types.js";
 
 type ScenePickerProps = {
@@ -11,7 +11,7 @@ type ScenePickerProps = {
 };
 
 const ScenePicker = memo(({ onSceneSelected, scenes = [], disabled }: ScenePickerProps) => {
-    const { t } = useTranslation("scene");
+    const { t } = useTranslation(["scene", "common"]);
 
     const options = useMemo(
         (): BaseSelectOption[] =>
@@ -35,8 +35,10 @@ const ScenePicker = memo(({ onSceneSelected, scenes = [], disabled }: ScenePicke
                         onSceneSelected(Number.parseInt(option.value, 10));
                     }
                 }}
-                className="min-w-64"
-                classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+                className="min-w-0 w-full"
+                menuPlacement="auto"
+                noOptionsMessage={() => t(($) => $.none, { ns: "common" })}
+                classNames={REACT_SELECT_THEMED_CLASSNAMES}
             />
         </fieldset>
     );

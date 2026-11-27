@@ -13,9 +13,10 @@ type Props = {
     disabled?: boolean;
     detail?: string;
     revealDown?: boolean;
+    required?: boolean;
 };
 
-export default function FieldPicker({ label, value, options, onChange, placeholder, disabled, detail, revealDown }: Props) {
+export default function FieldPicker({ label, value, options, onChange, placeholder, disabled, detail, revealDown, required }: Props) {
     const id = useId();
     if (!supportsAnchoredPopover) {
         return (
@@ -25,6 +26,7 @@ export default function FieldPicker({ label, value, options, onChange, placehold
                 value={value ?? ""}
                 disabled={disabled}
                 detail={detail}
+                required={required}
                 className="select w-full"
                 onChange={(event) => onChange(event.target.value)}
             >
@@ -44,7 +46,10 @@ export default function FieldPicker({ label, value, options, onChange, placehold
 
     return (
         <fieldset className="fieldset">
-            <legend className="fieldset-legend">{label}</legend>
+            <legend className="fieldset-legend">
+                {label}
+                {required && " *"}
+            </legend>
             <PopoverDropdown
                 name={`field-${id.replaceAll(":", "")}`}
                 buttonDisabled={disabled}

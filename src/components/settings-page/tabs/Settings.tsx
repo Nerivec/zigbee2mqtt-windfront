@@ -7,7 +7,7 @@ import { CONFIGURATION_DOCS_URL } from "../../../consts.js";
 import { useAppStore } from "../../../store.js";
 import { sendMessage } from "../../../websocket/WebSocketManager.js";
 import InfoAlert from "../../InfoAlert.js";
-import SettingsList from "../../json-schema/SettingsList.js";
+import SettingsList, { settingsFieldsClassName } from "../../json-schema/SettingsList.js";
 
 export type TabName = "main" | "frontend" | "mqtt" | "serial" | "availability" | "ota" | "advanced" | "homeassistant" | "health";
 
@@ -18,7 +18,7 @@ type SettingsProps = { sourceIdx: number; tab: TabName };
 
 export default function Settings({ sourceIdx, tab }: SettingsProps) {
     const bridgeInfo = useAppStore(useShallow((state) => state.bridgeInfo[sourceIdx]));
-    const { t } = useTranslation(["settings", "common"]);
+    const { t } = useTranslation(["settings", "common", "navbar"]);
 
     const setSettings = useCallback(
         async (options: Record<string, unknown>) => {
@@ -59,7 +59,7 @@ export default function Settings({ sourceIdx, tab }: SettingsProps) {
                         {t(($) => $.availability)}
                     </NavLink>
                     <NavLink to={`/settings/${sourceIdx}/settings/ota`} className={TAB_CLASS}>
-                        {t(($) => $.ota)}
+                        {t(($) => $.ota, { ns: "navbar" })}
                     </NavLink>
                     <NavLink to={`/settings/${sourceIdx}/settings/advanced`} className={TAB_CLASS}>
                         {t(($) => $.advanced)}
@@ -71,7 +71,7 @@ export default function Settings({ sourceIdx, tab }: SettingsProps) {
                         {t(($) => $.health)}
                     </NavLink>
                 </nav>
-                <div className="min-w-0 p-2 sm:p-3 [&_.list]:grid [&_.list]:grid-cols-1 [&_.list]:gap-2 [&_.list]:bg-transparent @2xl:[&_.list]:grid-cols-2 [&_.list>.list]:col-span-full [&_.list>.list]:rounded-field [&_.list>.list]:border [&_.list>.list]:border-base-content/10 [&_.list>.list]:p-2 [&_.list>h3]:col-span-full [&_.list>h3]:border-s-2 [&_.list>h3]:border-primary/60 [&_.list>h3]:px-2 [&_.list>h3]:py-1 [&_.list>h3]:text-sm [&_.list>h3]:font-semibold [&_.list>h3+div.list-row:last-child]:col-span-full [&_.list>div.list-row:first-child:has(+.list)]:col-span-full [&_.list>div.list-row]:block [&_.list>div.list-row]:min-w-0 [&_.list>div.list-row]:rounded-field [&_.list>div.list-row]:border [&_.list>div.list-row]:border-base-content/10 [&_.list>div.list-row]:bg-base-200/35 [&_.list>div.list-row]:p-3 [&_.list>.list-row]:after:hidden [&_.join]:min-w-0 [&_.input]:w-full [&_.input]:min-w-0 [&_.select]:w-full [&_fieldset>div:has(>.range)]:max-w-none [&_fieldset_.range]:w-full [&_fieldset]:min-w-0 [&_fieldset_.label]:whitespace-normal [&_fieldset_.label]:wrap-anywhere">
+                <div className={`min-w-0 p-2 sm:p-3 ${settingsFieldsClassName}`}>
                     {tab === "main" ? (
                         <SettingsList
                             schema={bridgeInfo.config_schema as unknown as JSONSchema7}

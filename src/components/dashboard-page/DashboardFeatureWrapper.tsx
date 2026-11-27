@@ -14,7 +14,7 @@ export default function DashboardFeatureWrapper({ children, feature, deviceValue
     const featureName = feature.name === "state" ? feature.property : feature.name;
 
     return (
-        <div className="mb-2 flex items-center gap-1.5">
+        <div className="mb-2 flex items-center gap-1.5 @min-[0px]/scene-editor:grid @min-[0px]/scene-editor:grid-cols-[1rem_minmax(0,1fr)] @min-[23rem]/scene-editor:grid-cols-[1rem_minmax(0,2fr)_minmax(0,3fr)]">
             <span aria-hidden="true" className="flex w-4 shrink-0 justify-center">
                 <FontAwesomeIcon icon={fi} className={fiClassName} />
             </span>
@@ -22,7 +22,9 @@ export default function DashboardFeatureWrapper({ children, feature, deviceValue
                 {startCase(featureName)}
                 {!endpointSpecific && <span title={t(($) => $.endpoint)}>{feature.endpoint ? ` (${feature.endpoint})` : null}</span>}
             </div>
-            <div className="shrink-1 *:bg-base-200">{children}</div>
+            <div className="shrink-1 *:bg-base-200 @min-[0px]/scene-editor:col-start-2 @min-[0px]/scene-editor:min-w-0 @min-[0px]/scene-editor:[&_.toggle]:justify-self-end @min-[23rem]/scene-editor:col-start-3">
+                {children}
+            </div>
         </div>
     );
 }

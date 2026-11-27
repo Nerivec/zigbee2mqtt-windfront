@@ -129,7 +129,7 @@ export default function DevConsole({ sourceIdx, device }: DevConsoleProps) {
 
     return (
         <div className="flex flex-col gap-3 w-full">
-            <div className="flex flex-row flex-wrap justify-center items-center gap-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-2 rounded-field border border-base-content/10 bg-base-200/50 p-3 [&_.btn]:h-auto [&_.btn]:min-h-10 [&_.btn]:whitespace-normal [&_.btn]:py-2">
                 {!externalDefinition ? (
                     extDefLoading ? (
                         <span className="loading loading-infinity loading-xl" />
@@ -176,7 +176,6 @@ export default function DevConsole({ sourceIdx, device }: DevConsoleProps) {
                     <Json obj={device.definition ?? {}} lines={12} />
                 </>
             )}
-            <div className="divider" />
             <AttributeEditor
                 sourceIdx={sourceIdx}
                 device={device}
@@ -185,7 +184,6 @@ export default function DevConsole({ sourceIdx, device }: DevConsoleProps) {
                 readReporting={readAttributesReporting}
                 lastLog={lastAttributeLog}
             />
-            <div className="divider" />
             <CommandExecutor sourceIdx={sourceIdx} device={device} lastLog={lastCommandLog} />
         </div>
     );

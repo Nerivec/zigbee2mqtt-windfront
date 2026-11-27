@@ -2,7 +2,7 @@ import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Select, { type SingleValue } from "react-select";
 import { useShallow } from "zustand/react/shallow";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_CLASSNAMES } from "../../consts.js";
 import { useAppStore } from "../../store.js";
 import type { BaseSelectOption, CommandDefinition, Device } from "../../types.js";
 import { getClusterCommands } from "../pickers/index.js";
@@ -15,10 +15,11 @@ interface CommandPickerProps {
     label?: string;
     required?: boolean;
     disabled?: boolean;
+    themedMenu?: boolean;
     onChange: (command: string, definition: CommandDefinition) => void;
 }
 
-const CommandPicker = memo(({ sourceIdx, cluster, device, onChange, value, label, required, disabled }: CommandPickerProps) => {
+const CommandPicker = memo(({ sourceIdx, cluster, device, onChange, value, label, required, disabled, themedMenu }: CommandPickerProps) => {
     const bridgeDefinitions = useAppStore(useShallow((state) => state.bridgeDefinitions[sourceIdx]));
     const { t } = useTranslation("zigbee");
 
@@ -64,8 +65,9 @@ const CommandPicker = memo(({ sourceIdx, cluster, device, onChange, value, label
                         onChange(option.value, clusterCommands[option.value]);
                     }
                 }}
-                className="min-w-64"
-                classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+                className={themedMenu ? "min-w-0 w-full" : "min-w-64"}
+                menuPlacement={themedMenu ? "auto" : undefined}
+                classNames={themedMenu ? REACT_SELECT_THEMED_CLASSNAMES : REACT_SELECT_DEFAULT_CLASSNAMES}
             />
         </fieldset>
     );

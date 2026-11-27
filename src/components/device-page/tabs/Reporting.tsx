@@ -1,4 +1,16 @@
-import { arrow, FloatingArrow, FloatingPortal, offset, shift, useClick, useDismiss, useFloating, useInteractions, useRole } from "@floating-ui/react";
+import {
+    arrow,
+    FloatingArrow,
+    FloatingPortal,
+    offset,
+    shift,
+    size,
+    useClick,
+    useDismiss,
+    useFloating,
+    useInteractions,
+    useRole,
+} from "@floating-ui/react";
 import { faClose, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type JSX, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -38,7 +50,17 @@ const ReportingEndpointSection = memo(({ endpointId, rules, device, sourceIdx, o
         open: isAddOpen,
         onOpenChange: setIsAddOpen,
         placement: "bottom-end",
-        middleware: [offset(8), shift({ padding: 16, crossAxis: true }), arrow({ element: arrowRef })],
+        middleware: [
+            offset(8),
+            shift({ padding: 16, crossAxis: true }),
+            size({
+                padding: 16,
+                apply({ availableHeight, elements }) {
+                    elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+                },
+            }),
+            arrow({ element: arrowRef }),
+        ],
         strategy: "fixed",
         transform: false,
     });
@@ -76,11 +98,11 @@ const ReportingEndpointSection = memo(({ endpointId, rules, device, sourceIdx, o
     }, []);
 
     return (
-        <section className="card bg-base-200 card-border border-base-200 shadow-sm">
+        <section className="card card-border min-w-0 border-base-content/10 bg-base-200/50">
             <div className="card-body p-3">
-                <div className="card-title flex flex-wrap gap-2 items-center justify-between">
+                <div className="card-title flex-wrap gap-2 border-b border-base-content/10 pb-2 text-base">
                     {t(($) => $.endpoint)} {endpointId}
-                    <button ref={refs.setReference} type="button" className="btn btn-primary btn-outline btn-sm" {...getReferenceProps()}>
+                    <button ref={refs.setReference} type="button" className="btn btn-primary btn-outline btn-sm ms-auto" {...getReferenceProps()}>
                         <FontAwesomeIcon icon={faPlus} />
                         <span>{t(($) => $.add, { ns: "common" })}</span>
                     </button>
@@ -96,6 +118,7 @@ const ReportingEndpointSection = memo(({ endpointId, rules, device, sourceIdx, o
                             device={device}
                             onApply={handleApply}
                             onSync={onSync}
+                            responsive
                             showDivider={index < rules.length - 1}
                         />
                     ))
@@ -109,10 +132,10 @@ const ReportingEndpointSection = memo(({ endpointId, rules, device, sourceIdx, o
                             ref={refs.setFloating}
                             style={floatingStyles}
                             {...getFloatingProps({
-                                className: "card bg-base-200 shadow-lg border border-base-300 w-[min(32rem,calc(100vw-2.5rem))] max-h-[90vh] z-11",
+                                className: "@container card bg-base-200 shadow-lg border border-base-300 w-[min(32rem,calc(100vw-2.5rem))] z-11",
                             })}
                         >
-                            <div className="card-body p-3">
+                            <div className="card-body min-h-0 overflow-y-auto p-3">
                                 <div className="flex items-center justify-between">
                                     <h4 className="card-title">
                                         {t(($) => $.add, { ns: "common" })}: {t(($) => $.endpoint)} {endpointId}
@@ -127,6 +150,7 @@ const ReportingEndpointSection = memo(({ endpointId, rules, device, sourceIdx, o
                                     bridgeDefinitions={bridgeDefinitions}
                                     device={device}
                                     onApply={handleApply}
+                                    responsive
                                     showDivider={false}
                                 />
                             </div>

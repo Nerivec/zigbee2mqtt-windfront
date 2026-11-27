@@ -171,9 +171,9 @@ const CommandExecutor = memo(({ sourceIdx, device, lastLog }: CommandExecutorPro
     }, [sourceIdx, cluster, device.ieee_address, command, payload, endpoint]);
 
     return (
-        <div className="flex-1 flex flex-col gap-3 w-full">
+        <div className="@container flex min-w-0 flex-col gap-3 rounded-field border border-base-content/10 bg-base-200/30 p-3">
             <h2 className="text-lg">{t(($) => $.execute_command)}</h2>
-            <div className="flex flex-row flex-wrap gap-2">
+            <div className="grid min-w-0 items-start gap-2 @min-[30rem]:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,2fr))] [&>fieldset]:min-w-0 [&>fieldset>input]:w-full [&>fieldset>input]:min-w-0 [&_.select]:w-full">
                 <InputField
                     type="number"
                     name="endpoint"
@@ -185,6 +185,7 @@ const CommandExecutor = memo(({ sourceIdx, device, lastLog }: CommandExecutorPro
                     required
                 />
                 <ClusterSinglePicker
+                    themedMenu
                     label={t(($) => $.cluster, { ns: "zigbee" })}
                     clusters={clusters}
                     value={cluster}
@@ -194,6 +195,7 @@ const CommandExecutor = memo(({ sourceIdx, device, lastLog }: CommandExecutorPro
                     required
                 />
                 <CommandPicker
+                    themedMenu
                     sourceIdx={sourceIdx}
                     label={t(($) => $.command)}
                     value={command}
@@ -263,7 +265,7 @@ const CommandExecutor = memo(({ sourceIdx, device, lastLog }: CommandExecutorPro
                 disabled={commandDefinition?.parameters.length === 0}
             />
             <div>
-                <Button<void> onClick={onExecute} disabled={!canExecute} className="btn btn-success">
+                <Button<void> onClick={onExecute} disabled={!canExecute} className="btn btn-success w-full">
                     {t(($) => $.execute)}
                 </Button>
             </div>

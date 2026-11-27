@@ -38,12 +38,12 @@ export const UpdateDeviceDescModal = NiceModal.create(({ device, setDeviceDescri
             isOpen={modal.visible}
             title={`${t(($) => $.update_description)} ${device.friendly_name}`}
             footer={
-                <>
-                    <Button className="btn btn-neutral" onClick={modal.remove}>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button className="btn btn-neutral min-w-0 max-w-full whitespace-normal wrap-anywhere" onClick={modal.remove}>
                         {t(($) => $.cancel, { ns: "common" })}
                     </Button>
                     <Button
-                        className="btn btn-primary ms-1"
+                        className="btn btn-primary min-w-0 max-w-full whitespace-normal wrap-anywhere"
                         onClick={async () => {
                             modal.remove();
                             await setDeviceDescription(device.ieee_address, description);
@@ -51,18 +51,17 @@ export const UpdateDeviceDescModal = NiceModal.create(({ device, setDeviceDescri
                     >
                         {t(($) => $.save_description)}
                     </Button>
-                </>
+                </div>
             }
         >
-            <div className="flex flex-col gap-2">
-                <TextareaField
-                    label={t(($) => $.description)}
-                    name="update_description"
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={3}
-                    value={description}
-                />
-            </div>
+            <TextareaField
+                className="textarea w-full min-w-0 resize-y"
+                label={t(($) => $.description)}
+                name="update_description"
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                value={description}
+            />
         </Modal>
     );
 });

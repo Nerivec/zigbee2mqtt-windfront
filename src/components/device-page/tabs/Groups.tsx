@@ -48,8 +48,8 @@ export default function Groups({ sourceIdx, device }: GroupsProps) {
 
     return (
         <>
-            <div className="flex flex-row flex-wrap gap-4 mb-3 w-full">
-                <div className="card card-border bg-base-200 border-base-300 rounded-box shadow-md flex-1">
+            <div className="grid min-w-0 gap-3">
+                <div className="card card-border min-w-0 border-base-content/10 bg-base-200/50">
                     <div className="card-body p-4">
                         <AddToGroup sourceIdx={sourceIdx} device={device} nonMemberGroups={nonMemberGroups} />
                     </div>

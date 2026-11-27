@@ -366,6 +366,9 @@ const groupProperties = (
     return nestedElements.length > 0 ? elements.concat(nestedElements) : elements;
 };
 
+export const settingsFieldsClassName =
+    "[&_.list]:grid [&_.list]:grid-cols-1 [&_.list]:gap-2 [&_.list]:bg-transparent @2xl:[&_.list]:grid-cols-2 [&_.list>.list]:col-span-full [&_.list>.list]:rounded-field [&_.list>.list]:border [&_.list>.list]:border-base-content/10 [&_.list>.list]:p-2 [&_.list>h3]:col-span-full [&_.list>h3]:border-s-2 [&_.list>h3]:border-primary/60 [&_.list>h3]:px-2 [&_.list>h3]:py-1 [&_.list>h3]:text-sm [&_.list>h3]:font-semibold [&_.list>h3+div.list-row:last-child]:col-span-full [&_.list>div.list-row:first-child:has(+.list)]:col-span-full [&_.list>div.list-row]:block [&_.list>div.list-row]:min-w-0 [&_.list>div.list-row]:rounded-field [&_.list>div.list-row]:border [&_.list>div.list-row]:border-base-content/10 [&_.list>div.list-row]:bg-base-200/35 [&_.list>div.list-row]:p-3 [&_.list>.list-row]:after:hidden [&_.join]:min-w-0 [&_.input]:w-full [&_.input]:min-w-0 [&_.select]:w-full [&_fieldset>div:has(>.range)]:max-w-none [&_fieldset_.range]:w-full [&_fieldset]:min-w-0 [&_fieldset_.label]:whitespace-normal [&_fieldset_.label]:wrap-anywhere";
+
 export default function SettingsList({ schema, data, set, rootOnly, namespace, themedSelects }: SettingsListProps) {
     const { t } = useTranslation(["settingsSchemaDescriptions", "common"]);
 

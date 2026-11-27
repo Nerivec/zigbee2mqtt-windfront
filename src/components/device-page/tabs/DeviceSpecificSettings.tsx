@@ -25,7 +25,7 @@ export default function DeviceSpecificSettings({ sourceIdx, device }: DeviceSpec
     );
 
     return device.definition?.options?.length ? (
-        <div className="list bg-base-100">
+        <div className="@container/device-exposes list min-w-0 rounded-field border border-base-content/10 bg-base-200/30">
             {device.definition.options.map((option) => (
                 <Feature
                     key={getFeatureKey(option)}

@@ -51,14 +51,16 @@ const EnumEditor = memo((props: EnumProps) => {
         return (
             <PopoverDropdown
                 name={popoverName}
-                buttonStyle="btn-outline border-base-content/25"
+                buttonStyle="btn-outline border-base-content/25 @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0"
                 buttonChildren={
-                    <span className="inline-flex items-center gap-1">
-                        {selected == null ? t(($) => $.select_value) : isPrimitive(selected) ? selected : selected.name}
-                        <FontAwesomeIcon icon={faCaretDown} />
+                    <span className="inline-flex items-center gap-1 @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:justify-between">
+                        <span className="min-w-0 truncate">
+                            {selected == null ? t(($) => $.select_value) : isPrimitive(selected) ? selected : selected.name}
+                        </span>
+                        <FontAwesomeIcon icon={faCaretDown} className="shrink-0" />
                     </span>
                 }
-                dropdownStyle="dropdown-bottom dropdown-end mt-[3px] min-w-24! max-w-[calc(100dvw-1rem)] max-h-[min(16rem,50dvh)]! flex-nowrap overflow-y-auto rounded-field border border-primary/45 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)]! p-1 text-base-content shadow-lg! [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
+                dropdownStyle="dropdown-bottom dropdown-end mt-[3px] @min-[0px]/device-exposes:origin-top @min-[0px]/device-exposes:motion-safe:open:animate-[permit-join-reveal_140ms_ease-out] min-w-24! max-w-[calc(100dvw-1rem)] max-h-[min(16rem,50dvh)]! flex-nowrap overflow-y-auto rounded-field border border-primary/45 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)]! p-1 text-base-content shadow-lg! [position-try-fallbacks:flip-block,flip-inline,flip-block_flip-inline]"
             >
                 {values.map((v) => {
                     const primitive = isPrimitive(v);
@@ -82,7 +84,11 @@ const EnumEditor = memo((props: EnumProps) => {
     }
 
     return minimal ? (
-        <select className="select" onChange={onSelectChange} value={(primitiveValue ? value : value?.value) ?? ""}>
+        <select
+            className="select @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0"
+            onChange={onSelectChange}
+            value={(primitiveValue ? value : value?.value) ?? ""}
+        >
             <option value="" disabled>
                 {t(($) => $.select_value)}
             </option>
@@ -105,7 +111,7 @@ const EnumEditor = memo((props: EnumProps) => {
                 return (
                     <Button<ValueWithLabelOrPrimitive>
                         key={primitive ? v : v.name}
-                        className={`btn btn-outline btn-primary btn-sm${current ? " btn-active" : ""}`}
+                        className={`btn btn-outline btn-primary btn-sm @min-[0px]/device-exposes:flex-[1_1_4.5rem] @min-[0px]/device-exposes:h-auto @min-[0px]/device-exposes:min-h-8 @min-[0px]/device-exposes:min-w-0 @min-[0px]/device-exposes:whitespace-normal @min-[0px]/device-exposes:wrap-anywhere${current ? " btn-active" : ""}`}
                         onClick={onChange}
                         item={primitive ? v : v.value}
                         title={primitive ? `${v}` : v.description}

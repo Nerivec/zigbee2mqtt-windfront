@@ -13,14 +13,14 @@ export default function Scene({ sourceIdx, device }: SceneProps) {
     const deviceState = useAppStore(useShallow((state) => state.deviceStates[sourceIdx][device.friendly_name]));
 
     return (
-        <div className="flex flex-row flex-wrap gap-4 w-full">
-            <div className="card card-border bg-base-200 border-base-300 rounded-box shadow-md flex-1">
-                <div className="card-body p-4">
+        <div className="grid min-w-0 items-start gap-3 @3xl:grid-cols-2">
+            <div className="card card-border min-w-0 border-base-content/10 bg-base-200/50">
+                <div className="@container/scene-editor card-body min-w-0 p-3 [&_.input]:w-full [&_.input]:min-w-0 [&_.range]:w-full">
                     <AddScene sourceIdx={sourceIdx} target={device} deviceState={deviceState ?? {}} />
                 </div>
             </div>
-            <div className="card card-border bg-base-200 border-base-300 rounded-box shadow-md flex-1">
-                <div className="card-body p-4">
+            <div className="card card-border min-w-0 border-base-content/10 bg-base-200/50">
+                <div className="@container card-body min-w-0 p-3">
                     <RecallRemove sourceIdx={sourceIdx} target={device} />
                 </div>
             </div>

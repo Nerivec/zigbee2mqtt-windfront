@@ -74,7 +74,7 @@ function AttributeValueInput({ value, onChange, attribute, definition }: Readonl
         return (
             <input
                 type="text"
-                className="flex-1 input"
+                className="min-w-0 flex-1 input"
                 value={value != null && value !== "" ? (typeof value === "object" ? JSON.stringify(value) : value) : undefined}
                 placeholder={getTypeFormatHint(definition.type)}
                 onChange={(e) => {
@@ -113,7 +113,7 @@ function AttributeValueInput({ value, onChange, attribute, definition }: Readonl
                 onChange(attribute, Number.isNaN(val) ? undefined : val);
             }}
             disabled={!definition.write}
-            className="flex-1 input validator"
+            className="min-w-0 flex-1 input validator"
         />
     );
 }
@@ -178,7 +178,7 @@ const AttributeEditor = memo(({ sourceIdx, device, read, write, readReporting, l
             attributes.length > 0 && (
                 <fieldset className="fieldset gap-1 p-3 bg-base-200 rounded-box shadow-md border border-base-300 w-full">
                     {attributes.map(({ attribute, value = "", definition }) => (
-                        <div key={attribute} className="w-full flex flex-row items-center rounded-box p-1.5 hover:bg-base-100">
+                        <div key={attribute} className="flex min-w-0 w-full flex-wrap items-center gap-2 rounded-box p-1.5 hover:bg-base-100">
                             <div className="flex-1 self-center text-[0.85rem] flex flex-row items-center gap-1">
                                 {attribute} ({DataType[definition.type]})
                                 {definition.required ? null : (
@@ -290,18 +290,27 @@ const AttributeEditor = memo(({ sourceIdx, device, read, write, readReporting, l
     const endpoints = useMemo(() => getEndpoints(device), [device]);
 
     return endpoint ? (
-        <div className="flex-1 flex flex-col gap-3 w-full">
+        <div className="@container flex min-w-0 flex-col gap-3 rounded-field border border-base-content/10 bg-base-200/30 p-3">
             <h2 className="text-lg">{t(($) => $.read_write_attributes, { ns: "zigbee" })}</h2>
-            <div className="flex flex-row flex-wrap gap-2">
+            <div className="grid min-w-0 items-start gap-2 @min-[30rem]:grid-cols-[minmax(0,1fr)_repeat(2,minmax(0,2fr))] [&>fieldset]:min-w-0 [&>fieldset>input]:w-full [&>fieldset>input]:min-w-0 [&_.select]:w-full">
                 <EndpointPicker
+                    themedMenu
                     label={t(($) => $.endpoint, { ns: "zigbee" })}
                     values={endpoints}
                     value={endpoint}
                     onChange={onEndpointChange}
                     required
                 />
-                <ClusterSinglePicker label={t(($) => $.cluster)} clusters={availableClusters} value={cluster} onChange={onClusterChange} required />
+                <ClusterSinglePicker
+                    themedMenu
+                    label={t(($) => $.cluster)}
+                    clusters={availableClusters}
+                    value={cluster}
+                    onChange={onClusterChange}
+                    required
+                />
                 <AttributePicker
+                    themedMenu
                     sourceIdx={sourceIdx}
                     label={t(($) => $.attribute)}
                     value={""}
@@ -309,37 +318,36 @@ const AttributeEditor = memo(({ sourceIdx, device, read, write, readReporting, l
                     device={device}
                     onChange={onAttributeChange}
                 />
-                <InputField
-                    type="text"
-                    name="state_property"
-                    label={t(($) => $.state_property, { ns: "devConsole" })}
-                    value={stateProperty}
-                    detail={`${t(($) => $.optional)}. ${t(($) => $.state_property_info, { ns: "devConsole" })}`}
-                    onChange={onStatePropertyChange}
-                />
             </div>
+            <InputField
+                className="input min-w-0 w-full"
+                type="text"
+                name="state_property"
+                label={t(($) => $.state_property, { ns: "devConsole" })}
+                value={stateProperty}
+                detail={`${t(($) => $.optional)}. ${t(($) => $.state_property_info, { ns: "devConsole" })}`}
+                onChange={onStatePropertyChange}
+            />
             {selectedAttributes}
-            <div className="w-full flex flex-row flex-wrap justify-between gap-2">
-                <div className="w-full flex flex-row justify-between">
-                    <Button<void>
-                        disabled={
-                            disableButtons || attributes.some((attr) => attr.definition.read === false || (attr.value != null && attr.value !== ""))
-                        }
-                        className="btn btn-success"
-                        onClick={onReadClick}
-                    >
-                        <FontAwesomeIcon icon={faMagnifyingGlass} />
-                        {t(($) => $.read)}
-                    </Button>
-                    <Button<void>
-                        disabled={disableButtons || attributes.some((attr) => !attr.definition.write)}
-                        className="btn btn-error"
-                        onClick={onWriteClick}
-                    >
-                        <FontAwesomeIcon icon={faPen} />
-                        {t(($) => $.write)}
-                    </Button>
-                </div>
+            <div className="grid gap-2 @min-[26rem]:grid-cols-3 [&>.btn]:h-auto [&>.btn]:min-h-10 [&>.btn]:whitespace-normal [&>.btn]:py-2">
+                <Button<void>
+                    disabled={
+                        disableButtons || attributes.some((attr) => attr.definition.read === false || (attr.value != null && attr.value !== ""))
+                    }
+                    className="btn btn-success"
+                    onClick={onReadClick}
+                >
+                    <FontAwesomeIcon icon={faMagnifyingGlass} />
+                    {t(($) => $.read)}
+                </Button>
+                <Button<void>
+                    disabled={disableButtons || attributes.some((attr) => !attr.definition.write)}
+                    className="btn btn-error"
+                    onClick={onWriteClick}
+                >
+                    <FontAwesomeIcon icon={faPen} />
+                    {t(($) => $.write)}
+                </Button>
                 <ConfirmButton<void>
                     disabled={disableButtons || attributes.some((attr) => attr.value != null && attr.value !== "")}
                     className="btn btn-accent"

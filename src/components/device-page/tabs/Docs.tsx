@@ -141,7 +141,10 @@ function parseMarkdownInline(md: string): ReactNode[] {
 
         if (inlineCode !== undefined) {
             parsedLine.push(
-                <code key={`md-code-${matchStartIndex}`} className="bg-base-200 text-base-content/80 py-1 px-3 rounded-box">
+                <code
+                    key={`md-code-${matchStartIndex}`}
+                    className="bg-base-200 text-base-content/80 py-1 px-2 rounded-box whitespace-normal wrap-anywhere"
+                >
                     {inlineCode}
                 </code>,
             );

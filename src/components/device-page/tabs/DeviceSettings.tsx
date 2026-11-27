@@ -7,7 +7,7 @@ import { DEVICE_OPTIONS_DOCS_URL } from "../../../consts.js";
 import { useAppStore } from "../../../store.js";
 import { sendMessage } from "../../../websocket/WebSocketManager.js";
 import InfoAlert from "../../InfoAlert.js";
-import SettingsList from "../../json-schema/SettingsList.js";
+import SettingsList, { settingsFieldsClassName } from "../../json-schema/SettingsList.js";
 
 interface DeviceSettingsProps {
     sourceIdx: number;
@@ -26,18 +26,21 @@ export default function DeviceSettings({ sourceIdx, ieeeAddress }: DeviceSetting
     );
 
     return (
-        <>
+        <div className="grid min-w-0 gap-3">
             <InfoAlert>
                 <a href={DEVICE_OPTIONS_DOCS_URL} target="_blank" rel="noreferrer" className="link link-hover">
                     {t(($) => $.read_the_docs_info, { ns: "common" })}
                 </a>
             </InfoAlert>
-            <SettingsList
-                schema={(bridgeInfo.config_schema.definitions.device ?? { properties: {} }) as JSONSchema7}
-                data={merge({}, bridgeInfo.config.device_options, bridgeInfo.config.devices[ieeeAddress])}
-                set={setDeviceOptions}
-                namespace="definitions-device"
-            />
-        </>
+            <div className={settingsFieldsClassName}>
+                <SettingsList
+                    themedSelects
+                    schema={(bridgeInfo.config_schema.definitions.device ?? { properties: {} }) as JSONSchema7}
+                    data={merge({}, bridgeInfo.config.device_options, bridgeInfo.config.devices[ieeeAddress])}
+                    set={setDeviceOptions}
+                    namespace="definitions-device"
+                />
+            </div>
+        </div>
     );
 }

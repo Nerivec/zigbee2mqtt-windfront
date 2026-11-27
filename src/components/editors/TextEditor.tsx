@@ -16,7 +16,7 @@ const TextEditor = memo((props: TextProps) => {
     return (
         <input
             type="text"
-            className="input validator"
+            className="input validator @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0"
             value={currentValue}
             onChange={(e) => setCurrentValue(e.target.value)}
             onBlur={(e) => !e.target.validationMessage && onChange(currentValue)}

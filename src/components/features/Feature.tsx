@@ -132,7 +132,7 @@ export default function Feature({
 
             return (
                 <FeatureWrapper key={key} {...wrapperParams}>
-                    <div className="list bg-base-100">
+                    <div className="list bg-base-100 @min-[0px]/device-exposes:@container/device-exposes @min-[0px]/device-exposes:min-w-0 @min-[0px]/device-exposes:rounded-field">
                         <FeatureSubFeatures
                             feature={feature}
                             key={key}

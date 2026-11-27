@@ -46,9 +46,10 @@ const AddToGroup = memo(({ sourceIdx, device, nonMemberGroups }: AddToGroupProps
     return (
         <>
             <h2 className="text-lg font-semibold">{t(($) => $.add_to_group)}</h2>
-            <div className="flex flex-row flex-wrap mb-3 gap-3">
-                <GroupPicker label={t(($) => $.group, { ns: "zigbee" })} groups={nonMemberGroups} onChange={onGroupChange} required />
+            <div className="grid gap-3 @lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] [&>fieldset]:min-w-0 [&>fieldset>div]:min-w-0 [&>fieldset>div]:w-full [&_.select]:w-full">
+                <GroupPicker themedMenu label={t(($) => $.group, { ns: "zigbee" })} groups={nonMemberGroups} onChange={onGroupChange} required />
                 <EndpointPicker
+                    themedMenu
                     label={t(($) => $.endpoint, { ns: "zigbee" })}
                     values={endpoints}
                     value={endpoint}
@@ -58,7 +59,7 @@ const AddToGroup = memo(({ sourceIdx, device, nonMemberGroups }: AddToGroupProps
             </div>
             <Button<void>
                 onClick={addToGroup}
-                className="btn btn-primary"
+                className="btn btn-primary w-full"
                 disabled={endpoint == null || groupId == null || endpoint === "" || groupId === ""}
             >
                 {t(($) => $.add_to_group)}

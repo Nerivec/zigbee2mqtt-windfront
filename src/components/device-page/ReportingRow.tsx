@@ -163,18 +163,18 @@ const ReportingRow = memo(
                             <p className={responsive ? "label min-h-10 items-center" : "label w-48"}>N/A</p>
                         </fieldset>
                     )}
-                    <fieldset className={responsive ? "fieldset" : "fieldset ml-auto"}>
+                    <fieldset className={responsive ? "fieldset min-w-0" : "fieldset ml-auto"}>
                         <legend className="fieldset-legend">{t(($) => $.actions)}</legend>
-                        <div className="join join-horizontal">
+                        <div className={responsive ? "flex flex-wrap gap-1" : "join join-horizontal"}>
                             <Button<ReportingRule>
                                 title={t(($) => $.apply, { ns: "common" })}
-                                className={`btn btn-primary btn-outline join-item ${responsive ? "w-full" : "btn-square"}`}
+                                className={`btn btn-primary btn-outline join-item ${responsive && stateRule.isNew ? "w-full" : "btn-square"}`}
                                 item={stateRule}
                                 onClick={onApply}
                                 disabled={!isValidRule}
                             >
                                 <FontAwesomeIcon icon={faCheck} />
-                                {responsive && t(($) => $.apply, { ns: "common" })}
+                                {responsive && stateRule.isNew && t(($) => $.apply, { ns: "common" })}
                             </Button>
                             {!showOnlyApply && onSync !== undefined && !stateRule.isNew ? (
                                 <ConfirmButton

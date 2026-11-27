@@ -50,23 +50,29 @@ export default function FeatureWrapper({
     );
 
     return (
-        <div className="list-row p-3">
+        <div className="list-row p-3 @3xl/device-exposes:grid-cols-[auto_minmax(0,2fr)_minmax(0,3fr)_1.5rem] @3xl/device-exposes:items-start">
             <div>
                 {/* prevent nested composite (most often used for grouping) from extra-indenting with invisible icon, better for small screen */}
                 {parentFeatures.length > 0 && feature.type === "composite" && fiClassName === "opacity-0" ? null : (
                     <FontAwesomeIcon icon={fi} className={fiClassName} size="2xl" />
                 )}
             </div>
-            <div>
+            <div className="min-w-0 wrap-anywhere">
                 <div title={featureName}>
                     {label}
                     {!endpointSpecific && feature.endpoint ? ` (${t(($) => $.endpoint)}: ${feature.endpoint})` : ""}
                 </div>
                 <div className="text-xs font-semibold opacity-60">{feature.description}</div>
             </div>
-            <div className="list-col-wrap flex flex-col gap-2">{children}</div>
+            <div className="list-col-wrap flex min-w-0 flex-col gap-2 @3xl/device-exposes:col-span-1 @3xl/device-exposes:col-start-3 @3xl/device-exposes:row-start-1">
+                {children}
+            </div>
             {isReadable && (
-                <Button<FeatureWithAnySubFeatures> item={feature} onClick={onSyncClick} className="btn btn-xs btn-square btn-primary btn-soft">
+                <Button<FeatureWithAnySubFeatures>
+                    item={feature}
+                    onClick={onSyncClick}
+                    className="btn btn-xs btn-square btn-primary btn-soft @3xl/device-exposes:col-start-4 @3xl/device-exposes:row-start-1"
+                >
                     <FontAwesomeIcon icon={faSync} />
                 </Button>
             )}

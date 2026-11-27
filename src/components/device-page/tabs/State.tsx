@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { useAppStore } from "../../../store.js";
-import Json from "../../value-decorators/Json.js";
+import CopyableJson from "../../value-decorators/CopyableJson.js";
 
 type StatesProps = {
     sourceIdx: number;
@@ -10,5 +11,9 @@ type StatesProps = {
 export default function State({ sourceIdx, friendlyName }: StatesProps) {
     const deviceState = useAppStore(useShallow((state) => state.deviceStates[sourceIdx][friendlyName]));
 
-    return <Json obj={deviceState ?? {}} />;
+    const { t } = useTranslation("devicePage");
+
+    return (
+        <CopyableJson json={JSON.stringify(deviceState ?? {}, null, 4)} label={t(($) => $.state)} heightClassName="h-[clamp(14rem,52dvh,40rem)]" />
+    );
 }

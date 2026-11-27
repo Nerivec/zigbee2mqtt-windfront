@@ -40,9 +40,9 @@ const HUE_BACKGROUND_IMAGE =
     "linear-gradient(to right, rgb(255, 0, 0), rgb(255, 255, 0), rgb(0, 255, 0), rgb(0, 255, 255), rgb(0, 0, 255), rgb(255, 0, 255), rgb(255, 0, 0))";
 
 const ColorInput = memo(({ label, ...rest }: ColorInputProps) => (
-    <label className="input">
+    <label className="input @min-[0px]/device-exposes:flex-[1_1_8.5rem] @min-[0px]/device-exposes:min-w-0">
         {label}
-        <input type="text" className="grow" {...rest} />
+        <input type="text" className="min-w-0 grow" {...rest} />
     </label>
 ));
 
@@ -162,7 +162,7 @@ const ColorEditor = memo(({ onChange, value: initialValue = {} as AnyColor, form
     return (
         <>
             <div className="flex flex-row flex-wrap gap-3 items-center">
-                <div className={`w-full${minimal ? " max-w-xs" : ""}`}>
+                <div className={`w-full${minimal ? " max-w-xs @min-[0px]/scene-editor:max-w-none" : ""}`}>
                     <input
                         type="range"
                         min={0}
@@ -178,7 +178,7 @@ const ColorEditor = memo(({ onChange, value: initialValue = {} as AnyColor, form
                 </div>
             </div>
             <div className="flex flex-row flex-wrap gap-3 items-center">
-                <div className={`w-full${minimal ? " max-w-xs" : ""}`}>
+                <div className={`w-full${minimal ? " max-w-xs @min-[0px]/scene-editor:max-w-none" : ""}`}>
                     <input
                         type="range"
                         min={0}

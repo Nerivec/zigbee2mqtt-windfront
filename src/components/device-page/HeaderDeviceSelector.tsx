@@ -2,7 +2,7 @@ import { memo, type ReactNode, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import Select, { type SingleValue } from "react-select";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_MENU } from "../../consts.js";
 import type { TabName } from "../../pages/DevicePage.js";
 import { API_URLS, useAppStore } from "../../store.js";
 import type { BaseSelectOption, Device } from "../../types.js";
@@ -43,7 +43,7 @@ const HeaderDeviceSelector = memo(({ currentSourceIdx, currentDevice, tab = "inf
                 }
 
                 elements.push({
-                    value: device.friendly_name,
+                    value: `${sourceIdx}/${device.ieee_address}`,
                     label: (
                         <>
                             <SourceDot idx={sourceIdx} autoHide namePostfix=" – " /> {device.friendly_name}
@@ -61,20 +61,23 @@ const HeaderDeviceSelector = memo(({ currentSourceIdx, currentDevice, tab = "inf
     }, [devices, tab]);
 
     const value = useMemo(
-        () => (currentDevice && currentSourceIdx !== undefined ? options.find((option) => option.value === currentDevice.friendly_name) : undefined),
+        () =>
+            currentDevice && currentSourceIdx !== undefined
+                ? (options.find((option) => option.value === `${currentSourceIdx}/${currentDevice.ieee_address}`) ?? null)
+                : null,
         [options, currentDevice, currentSourceIdx],
     );
 
     return (
         <Select<SelectOption>
             unstyled
-            defaultValue={value}
+            value={value}
             aria-label={t(($) => $.select_device)}
             options={options}
             isSearchable
             onChange={onSelectHandler}
             className="min-w-48 sm:w-auto me-2"
-            classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+            classNames={{ ...REACT_SELECT_DEFAULT_CLASSNAMES, ...REACT_SELECT_THEMED_MENU }}
         />
     );
 });

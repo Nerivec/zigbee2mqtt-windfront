@@ -1,15 +1,17 @@
 import { type JSX, memo, type SelectHTMLAttributes, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import SelectField from "../form-fields/SelectField.js";
+import FieldPicker from "./FieldPicker.js";
 
 interface EndpointPickerProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "onChange"> {
     onChange(endpoint: string | number): void;
     value?: string | number;
     label?: string;
     values: Set<string | number>;
+    themedMenu?: boolean;
 }
 
-const EndpointPicker = memo(({ value, values, disabled, onChange, label, ...rest }: EndpointPickerProps) => {
+const EndpointPicker = memo(({ value, values, disabled, onChange, label, themedMenu, ...rest }: EndpointPickerProps) => {
     const { t } = useTranslation("common");
     const hasOnlyOneEP = values.size === 1;
 
@@ -26,6 +28,21 @@ const EndpointPicker = memo(({ value, values, disabled, onChange, label, ...rest
 
         return options;
     }, [values]);
+
+    if (themedMenu && label) {
+        return (
+            <FieldPicker
+                label={label}
+                value={String(value ?? "")}
+                options={Array.from(values, (endpoint) => ({ label: String(endpoint), value: String(endpoint) }))}
+                onChange={onChange}
+                placeholder={t(($) => $.select_endpoint)}
+                disabled={disabled || (value != null && value !== "" && hasOnlyOneEP)}
+                required={rest.required}
+                revealDown
+            />
+        );
+    }
 
     return (
         <SelectField

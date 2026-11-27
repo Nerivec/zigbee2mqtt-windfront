@@ -15,9 +15,10 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type JSX, lazy, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, type NavLinkRenderProps, useNavigate, useParams } from "react-router";
+import { NavLink, useNavigate, useParams } from "react-router";
 import { useShallow } from "zustand/react/shallow";
 import HeaderDeviceSelector from "../components/device-page/HeaderDeviceSelector.js";
+import { EnumPopoverContext } from "../components/editors/EnumEditor.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { useAppStore } from "../store.js";
 import type { Device } from "../types.js";
@@ -87,7 +88,8 @@ function renderTab(sourceIdx: number, tab: TabName, device: Device) {
     }
 }
 
-const isTabActive = ({ isActive }: NavLinkRenderProps) => (isActive ? "tab tab-active" : "tab");
+const deviceTabClassName =
+    "flex min-h-11 min-w-0 items-center justify-center gap-1.5 border-b-2 border-transparent px-2 py-2 text-center text-xs font-medium text-base-content/80 hover:bg-base-content/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:border-b-primary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary";
 
 export default function DevicePage(): JSX.Element {
     const navigate = useNavigate();
@@ -126,61 +128,66 @@ export default function DevicePage(): JSX.Element {
                 <HeaderDeviceSelector currentSourceIdx={numSourceIdx} currentDevice={device} tab={tab} />
             </NavBarContent>
 
-            <div className="tabs tabs-border">
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/info`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faInfo} className="me-2" />
-                    {t(($) => $.about)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/exposes`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faWandMagic} className="me-2" />
-                    {t(($) => $.exposes, { ns: "common" })}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/bind`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faLink} className="me-2" />
-                    {t(($) => $.bind)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/reporting`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faDownLong} className="me-2" />
-                    {t(($) => $.reporting)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/settings`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faCogs} className="me-2" />
-                    {t(($) => $.settings)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/settings-specific`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faCog} className="me-2" />
-                    {t(($) => $.settings_specific)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/state`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faArrowsSpin} className="me-2" />
-                    {t(($) => $.state)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/clusters`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faReceipt} className="me-2" />
-                    {t(($) => $.clusters)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/groups`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faObjectGroup} className="me-2" />
-                    {t(($) => $.groups)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/scene`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faWandSparkles} className="me-2" />
-                    {t(($) => $.scene)}
-                </NavLink>
-                <NavLink to={`/device/${numSourceIdx}/${deviceId}/dev-console`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faBug} className="me-2" />
-                    {t(($) => $.dev_console)}
-                </NavLink>
-                {device?.supported && device.definition?.source === "native" ? (
-                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/docs`} className={isTabActive}>
-                        <FontAwesomeIcon icon={faFileDownload} className="me-2" />
-                        {t(($) => $.docs)}
+            <div className="@container min-w-0 rounded-field border border-base-content/10">
+                <nav
+                    aria-label={t(($) => $.about)}
+                    className="grid grid-cols-2 rounded-t-field border-b border-base-content/10 bg-base-200/50 @sm:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-6"
+                >
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/info`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faInfo} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.about)}</span>
                     </NavLink>
-                ) : null}
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/exposes`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faWandMagic} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.exposes, { ns: "common" })}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/bind`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faLink} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.bind)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/reporting`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faDownLong} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.reporting)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/settings`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faCogs} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.settings)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/settings-specific`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faCog} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.settings_specific)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/state`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faArrowsSpin} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.state)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/clusters`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faReceipt} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.clusters)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/groups`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faObjectGroup} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.groups)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/scene`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faWandSparkles} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.scene)}</span>
+                    </NavLink>
+                    <NavLink to={`/device/${numSourceIdx}/${deviceId}/dev-console`} className={deviceTabClassName}>
+                        <FontAwesomeIcon icon={faBug} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.dev_console)}</span>
+                    </NavLink>
+                    {device?.supported && device.definition?.source === "native" ? (
+                        <NavLink to={`/device/${numSourceIdx}/${deviceId}/docs`} className={deviceTabClassName}>
+                            <FontAwesomeIcon icon={faFileDownload} className="shrink-0" />
+                            <span className="wrap-anywhere">{t(($) => $.docs)}</span>
+                        </NavLink>
+                    ) : null}
+                </nav>
 
-                <div className="tab-content block h-full bg-base-100 p-3">
+                <div className="min-w-0 p-2 sm:p-3 @max-sm:[&_fieldset]:min-w-0 @max-sm:[&_input.min-w-xs]:min-w-0 @max-sm:[&_input.min-w-xs]:w-full @max-sm:[&_p.label]:whitespace-normal">
                     {tab && device ? (
-                        renderTab(numSourceIdx, tab, device)
+                        <EnumPopoverContext.Provider value>{renderTab(numSourceIdx, tab, device)}</EnumPopoverContext.Provider>
                     ) : (
                         <div className="flex-auto justify-center items-center">{t(($) => $.unknown_device, { ns: "common" })}</div>
                     )}

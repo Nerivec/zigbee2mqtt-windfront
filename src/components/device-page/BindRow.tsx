@@ -101,6 +101,7 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
                                 (stateRule.target.endpoint !== "" && destinationEndpoints.size === 1)
                             }
                             onChange={onDestinationEndpointChange}
+                            revealDown
                         />
                     ) : (
                         <EndpointPicker
@@ -123,14 +124,20 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
                         onChange={onClustersChange}
                     />
                 </div>
-                <fieldset className={responsive ? "fieldset" : "fieldset ml-auto"}>
+                <fieldset className={responsive ? "fieldset min-w-0" : "fieldset ml-auto"}>
                     <legend className="fieldset-legend">{t(($) => $.actions)}</legend>
-                    <div className="join join-horizontal">
+                    <div
+                        className={
+                            responsive
+                                ? "flex flex-wrap gap-2 [&>.btn]:h-auto [&>.btn]:min-h-10 [&>.btn]:flex-1 [&>.btn]:whitespace-normal [&>.btn]:py-2"
+                                : "join join-horizontal"
+                        }
+                    >
                         <Button<[Action, BindingRule]>
                             item={["Bind", stateRule]}
                             disabled={!isValidRule}
                             title={t(($) => $.bind)}
-                            className={`btn btn-primary btn-outline join-item${responsive ? " w-full" : ""}`}
+                            className={`btn btn-primary btn-outline ${responsive ? "" : "join-item"}`}
                             onClick={onApply}
                         >
                             <FontAwesomeIcon icon={faLink} />
