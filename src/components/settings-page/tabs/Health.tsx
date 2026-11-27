@@ -19,6 +19,8 @@ import TableSearch from "../../table/TableSearch.js";
 import Duration from "../../value-decorators/Duration.js";
 import TimeAgo from "../../value-decorators/TimeAgo.js";
 
+const METRIC_CARD = "flex min-w-0 flex-col items-start gap-1 rounded-field border border-base-content/10 bg-base-100 p-3 wrap-anywhere";
+
 type HealthProps = { sourceIdx: number };
 
 type HealthDeviceTableData = {
@@ -131,6 +133,7 @@ export default function Health({ sourceIdx }: HealthProps) {
                 id: "messages",
                 header: t(($) => $.messages),
                 accessorFn: ({ health }) => health.messages,
+                cell: ({ getValue }) => <div className="text-center">{getValue<number>()}</div>,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",
@@ -168,6 +171,7 @@ export default function Health({ sourceIdx }: HealthProps) {
                 id: "leave_count",
                 header: t(($) => $.leave_count),
                 accessorFn: ({ health }) => health.leave_count,
+                cell: ({ getValue }) => <div className="text-center">{getValue<number>()}</div>,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",
@@ -177,6 +181,7 @@ export default function Health({ sourceIdx }: HealthProps) {
                 id: "network_address_changes",
                 header: t(($) => $.network_address_changes),
                 accessorFn: ({ health }) => health.network_address_changes,
+                cell: ({ getValue }) => <div className="text-center">{getValue<number>()}</div>,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",
@@ -204,136 +209,134 @@ export default function Health({ sourceIdx }: HealthProps) {
         <>
             <InfoAlert>{t(($) => $.interview_info)}</InfoAlert>
 
-            <div className="collapse collapse-arrow bg-base-100 shadow mb-3">
+            <div className="collapse collapse-arrow mb-3 rounded-field border border-base-content/10 bg-base-200/35">
                 <input type="checkbox" />
-                <div className="collapse-title text-lg font-semibold text-center w-full">
+                <div className="collapse-title font-semibold">
                     {t(($) => $.os)} / {t(($) => $.process)} / MQTT
                 </div>
                 <div className="collapse-content">
-                    <div className="flex flex-col gap-3 items-center mb-2 w-full">
+                    <div className="grid min-w-0 gap-2">
                         <p className="text-sm" title={bridgeResponseTime.toLocaleString()}>
                             {t(($) => $.last_check)}: <TimeAgo datetime={bridgeResponseTime} locale={i18n.language} />
                         </p>
-                        <div className="stats stats-vertical lg:stats-horizontal shadow">
-                            <div className="stat place-items-center">
-                                <div className="stat-value text-xl">{t(($) => $.os)}</div>
-                            </div>
+                        <h3 className="text-sm font-semibold">{t(($) => $.os)}</h3>
+                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
                             {/* not available on Windows */}
                             {bridgeHealth.os.load_average.some((v) => v !== 0) && (
-                                <div className="stat place-items-center">
-                                    <div className="stat-title">{t(($) => $.load_average)}</div>
-                                    <div className="stat-value text-lg">{bridgeHealth.os.load_average.join(", ")}</div>
-                                    <div className="stat-desc">
+                                <div className={METRIC_CARD}>
+                                    <div className="text-xs text-base-content/70">{t(($) => $.load_average)}</div>
+                                    <div className="text-sm font-semibold tabular-nums">{bridgeHealth.os.load_average.join(", ")}</div>
+                                    <div className="text-xs text-base-content/70">
                                         <a href={LOAD_AVERAGE_DOCS_URL} target="_blank" rel="noreferrer" className="link link-hover">
                                             1min, 5min, 15min
                                         </a>
                                     </div>
                                 </div>
                             )}
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.ram_usage)}</div>
-                                <div className="stat-value text-lg">{bridgeHealth.os.memory_percent} %</div>
-                                <div className="stat-desc">{bridgeHealth.os.memory_used_mb} MB</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.ram_usage)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{bridgeHealth.os.memory_percent} %</div>
+                                <div className="text-xs text-base-content/70">{bridgeHealth.os.memory_used_mb} MB</div>
                             </div>
                         </div>
-                        <div className="stats stats-vertical lg:stats-horizontal shadow">
-                            <div className="stat place-items-center">
-                                <div className="stat-value text-xl">{t(($) => $.process)}</div>
-                            </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.uptime)}</div>
-                                <div className="stat-value text-lg">
+                        <h3 className="text-sm font-semibold">{t(($) => $.process)}</h3>
+                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.uptime)}</div>
+                                <div className="text-sm font-semibold tabular-nums">
                                     <Duration durationSec={bridgeHealth.process.uptime_sec} />
                                 </div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.ram_usage)}</div>
-                                <div className="stat-value text-lg">{bridgeHealth.process.memory_percent} %</div>
-                                <div className="stat-desc">{bridgeHealth.process.memory_used_mb} MB</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.ram_usage)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{bridgeHealth.process.memory_percent} %</div>
+                                <div className="text-xs text-base-content/70">{bridgeHealth.process.memory_used_mb} MB</div>
                             </div>
                         </div>
-                        <div className="stats stats-vertical lg:stats-horizontal shadow">
-                            <div className="stat place-items-center">
-                                <div className="stat-value text-xl">{t(($) => $.mqtt, { ns: "settings" })}</div>
-                            </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-value text-lg">
+                        <h3 className="text-sm font-semibold">{t(($) => $.mqtt, { ns: "settings" })}</h3>
+                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
+                            <div className={METRIC_CARD}>
+                                <div className="text-sm font-semibold tabular-nums">
                                     <FontAwesomeIcon icon={faDotCircle} className={bridgeHealth.mqtt.connected ? "text-success" : "text-error"} />
                                 </div>
-                                <div className="stat-desc">
+                                <div className="text-xs text-base-content/70">
                                     {t(($) => $.queued)}: {bridgeHealth.mqtt.queued}
                                 </div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.published)}</div>
-                                <div className="stat-value text-lg">{bridgeHealth.mqtt.published}</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.published)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{bridgeHealth.mqtt.published}</div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.received)}</div>
-                                <div className="stat-value text-lg">{bridgeHealth.mqtt.received}</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.received)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{bridgeHealth.mqtt.received}</div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div className="collapse collapse-arrow bg-base-100 shadow mb-3">
+            <div className="collapse collapse-arrow mb-3 rounded-field border border-base-content/10 bg-base-200/35">
                 <input type="checkbox" />
-                <div className="collapse-title text-lg font-semibold text-center w-full">WebSocket</div>
+                <div className="collapse-title font-semibold">WebSocket</div>
                 <div className="collapse-content">
-                    <div className="flex flex-col gap-3 items-center mb-2 w-full">
-                        <div className="stats stats-vertical lg:stats-horizontal shadow">
+                    <div className="grid min-w-0 gap-2">
+                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
                             {MULTI_INSTANCE && (
-                                <div className="stat place-items-center">
-                                    <div className="stat-value text-lg">
+                                <div className={METRIC_CARD}>
+                                    <div className="text-sm font-semibold tabular-nums">
                                         <SourceDot idx={sourceIdx} alwaysShowName />
                                     </div>
                                 </div>
                             )}
-                            <div className="stat place-items-center">
-                                <div className="stat-value text-lg">
+                            <div className={METRIC_CARD}>
+                                <div className="text-sm font-semibold tabular-nums">
                                     <FontAwesomeIcon icon={faServer} className={status?.[1]} />
                                 </div>
-                                <div className="stat-desc">{status?.[0]}</div>
+                                <div className="text-xs text-base-content/70">{status?.[0]}</div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.reconnects)}</div>
-                                <div className="stat-value text-lg">{webSocketMetrics.reconnects}</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.reconnects)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{webSocketMetrics.reconnects}</div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.pending_requests)}</div>
-                                <div className="stat-value text-lg">{webSocketMetrics.pendingRequests}</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.pending_requests)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{webSocketMetrics.pendingRequests}</div>
                             </div>
                         </div>
-                        <div className="stats stats-vertical lg:stats-horizontal shadow">
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.last_message)}</div>
-                                <div className="stat-value text-lg">
+                        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2">
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.last_message)}</div>
+                                <div className="text-sm font-semibold tabular-nums">
                                     <TimeAgo datetime={wsLastMessageTime} locale={i18n.language} />
                                 </div>
-                                <div className="stat-desc">{wsLastMessageTime.toLocaleString()}</div>
+                                <div className="text-xs text-base-content/70">{wsLastMessageTime.toLocaleString()}</div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.sent)}</div>
-                                <div className="stat-value text-lg">{webSocketMetrics.messagesSent}</div>
-                                <div className="stat-desc">{Math.round((webSocketMetrics.bytesSent / 1024 / 1024) * 100.0) / 100.0} MB</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.sent)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{webSocketMetrics.messagesSent}</div>
+                                <div className="text-xs text-base-content/70">
+                                    {Math.round((webSocketMetrics.bytesSent / 1024 / 1024) * 100.0) / 100.0} MB
+                                </div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">{t(($) => $.received)}</div>
-                                <div className="stat-value text-lg">{webSocketMetrics.messagesReceived}</div>
-                                <div className="stat-desc">{Math.round((webSocketMetrics.bytesReceived / 1024 / 1024) * 100.0) / 100.0} MB</div>
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">{t(($) => $.received)}</div>
+                                <div className="text-sm font-semibold tabular-nums">{webSocketMetrics.messagesReceived}</div>
+                                <div className="text-xs text-base-content/70">
+                                    {Math.round((webSocketMetrics.bytesReceived / 1024 / 1024) * 100.0) / 100.0} MB
+                                </div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">
                                     {t(($) => $.received)}: {t(($) => $.bridge, { ns: "settings" })}
                                 </div>
-                                <div className="stat-value text-lg">{webSocketMetrics.messagesBridge}</div>
+                                <div className="text-sm font-semibold tabular-nums">{webSocketMetrics.messagesBridge}</div>
                             </div>
-                            <div className="stat place-items-center">
-                                <div className="stat-title">
+                            <div className={METRIC_CARD}>
+                                <div className="text-xs text-base-content/70">
                                     {t(($) => $.received)}: {t(($) => $.devices, { ns: "common" })}
                                 </div>
-                                <div className="stat-value text-lg">{webSocketMetrics.messagesDevice}</div>
+                                <div className="text-sm font-semibold tabular-nums">{webSocketMetrics.messagesDevice}</div>
                             </div>
                         </div>
                     </div>
@@ -341,11 +344,11 @@ export default function Health({ sourceIdx }: HealthProps) {
             </div>
 
             <div className="mb-3">
-                <TableSearch {...table} />
+                <TableSearch {...table} expandSearch />
             </div>
 
             <div className="mb-5">
-                <Table id="health-devices" {...table} />
+                <Table id="health-devices" {...table} showTopScrollbar />
             </div>
         </>
     );

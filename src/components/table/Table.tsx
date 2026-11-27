@@ -36,7 +36,10 @@ const tableComponents: TableComponents<Row<unknown>, boolean> = {
                 return;
             }
 
-            const observer = new IntersectionObserver(([entry]) => setBottomVisible(entry.isIntersecting));
+            const observer = new IntersectionObserver((entries) => {
+                const entry = entries.at(-1);
+                if (entry) setBottomVisible(entry.isIntersecting);
+            });
             observer.observe(edge);
             return () => observer.disconnect();
         }, [showTopScrollbar]);

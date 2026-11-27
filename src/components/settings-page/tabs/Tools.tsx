@@ -30,9 +30,9 @@ export default function Tools({ sourceIdx }: ToolsProps) {
     }, [backup, bridgeInfo.version]);
 
     return (
-        <div className="join join-vertical">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] items-start gap-2 rounded-field border border-base-content/10 bg-base-200/35 p-3 [&>.btn]:h-auto [&>.btn]:min-h-10 [&>.btn]:whitespace-normal">
             <ConfirmButton
-                className="btn btn-outline btn-error join-item mb-2"
+                className="btn btn-outline btn-error"
                 onClick={async () => await sendMessage(sourceIdx, "bridge/request/restart", "")}
                 title={t(($) => $.restart_zigbee2mqtt)}
                 modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
@@ -41,22 +41,22 @@ export default function Tools({ sourceIdx }: ToolsProps) {
                 {t(($) => $.restart_zigbee2mqtt)}
             </ConfirmButton>
             <Button
-                className="btn btn-outline btn-primary join-item"
+                className="btn btn-outline btn-primary"
                 onClick={async () => await downloadAsZip(useAppStore.getState() as unknown as Record<string, unknown>, "state.json")}
             >
                 {t(($) => $.download_state)}
             </Button>
             {preparingBackup ? (
-                <Button className="btn btn-primary join-item disabled">
+                <Button className="btn btn-primary disabled">
                     <span className="loading loading-dots loading-xl" />
                 </Button>
             ) : backup ? (
-                <Button className="btn btn-outline btn-primary join-item" onClick={downloadBackup}>
+                <Button className="btn btn-outline btn-primary" onClick={downloadBackup}>
                     {t(($) => $.download_z2m_backup)}
                 </Button>
             ) : (
                 <Button
-                    className="btn btn-outline btn-primary join-item"
+                    className="btn btn-outline btn-primary"
                     onClick={async () => {
                         setBackupPreparing(sourceIdx);
                         await sendMessage(sourceIdx, "bridge/request/backup", "");
@@ -66,7 +66,7 @@ export default function Tools({ sourceIdx }: ToolsProps) {
                 </Button>
             )}
             <Button
-                className="btn btn-outline btn-primary join-item"
+                className="btn btn-outline btn-primary"
                 onClick={async () =>
                     await NiceModal.show(AddInstallCodeModal, {
                         addInstallCode: async (code: string) => await sendMessage(sourceIdx, "bridge/request/install_code/add", { value: code }),

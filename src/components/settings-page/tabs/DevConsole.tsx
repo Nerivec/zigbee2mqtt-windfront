@@ -2,7 +2,7 @@ import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type ChangeEvent, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, type NavLinkRenderProps } from "react-router";
+import { NavLink } from "react-router";
 import { useShallow } from "zustand/react/shallow";
 import { CONVERTERS_CODESPACE_URL, CONVERTERS_DOCS_URL, EXTENSIONS_DOCS_URL, MQTT_TOPICS_DOCS_URL } from "../../../consts.js";
 import { type AppState, useAppStore } from "../../../store.js";
@@ -10,9 +10,9 @@ import { sendMessage } from "../../../websocket/WebSocketManager.js";
 import Button from "../../Button.js";
 import ConfirmButton from "../../ConfirmButton.js";
 import InputField from "../../form-fields/InputField.js";
-import SelectField from "../../form-fields/SelectField.js";
 import TextareaField from "../../form-fields/TextareaField.js";
 import InfoAlert from "../../InfoAlert.js";
+import FieldPicker from "../../pickers/FieldPicker.js";
 
 export type TabName = "mqtt" | "external_converters" | "external_extensions" | "actions";
 
@@ -113,9 +113,9 @@ const ExternalConverterTab = ({ sourceIdx }: DevConsoleTabProps) => {
     }, [selectedConverter, converter]);
 
     const onSelectChange = useCallback(
-        (event: ChangeEvent<HTMLSelectElement>) => {
-            if (event.target.value) {
-                const foundConverter = converters.find((conv) => conv.name === event.target.value);
+        (value: string) => {
+            if (value) {
+                const foundConverter = converters.find((conv) => conv.name === value);
 
                 if (foundConverter) {
                     setSelectedConverter(foundConverter);
@@ -147,7 +147,7 @@ const ExternalConverterTab = ({ sourceIdx }: DevConsoleTabProps) => {
 
     return externalJsEnabled ? (
         <>
-            <h2 className="text-lg mb-2">{t(($) => $.add_update_external_converter)}</h2>
+            <h2 className="mb-2 text-sm font-semibold">{t(($) => $.add_update_external_converter)}</h2>
             <InfoAlert>
                 <a href={CONVERTERS_DOCS_URL} target="_blank" rel="noreferrer" className="link link-hover">
                     {t(($) => $.read_the_docs_info, { ns: "common" })}
@@ -156,47 +156,47 @@ const ExternalConverterTab = ({ sourceIdx }: DevConsoleTabProps) => {
                     {t(($) => $.codespace_info)}
                 </a>
             </InfoAlert>
-            <SelectField
-                name="converter_name_edit"
-                label={t(($) => $.select_converter_to_edit)}
-                onChange={onSelectChange}
-                value={selectedConverter?.name ?? ""}
-            >
-                <option value="">N/A - {t(($) => $.create_new_converter)}</option>
-                {converters.map((conv) => (
-                    <option value={conv.name} key={conv.name}>
-                        {conv.name}
-                    </option>
-                ))}
-            </SelectField>
-            <InputField
-                name="converter_name"
-                label={t(($) => $.name, { ns: "common" })}
-                type="text"
-                onChange={onNameChange}
-                placeholder="my_converter.mjs"
-                value={converter.name}
-                readOnly={selectedConverter !== undefined}
-                required
-                pattern=".*\.(c|m)?js$"
-            />
+            <div className="grid gap-x-3 @lg:grid-cols-2">
+                <FieldPicker
+                    revealDown
+                    label={t(($) => $.select_converter_to_edit)}
+                    onChange={onSelectChange}
+                    value={selectedConverter?.name ?? ""}
+                    options={[
+                        { value: "", label: t(($) => $.create_new_converter) },
+                        ...converters.map(({ name }) => ({ value: name, label: name })),
+                    ]}
+                />
+                <InputField
+                    name="converter_name"
+                    label={t(($) => $.name, { ns: "common" })}
+                    type="text"
+                    onChange={onNameChange}
+                    placeholder="my_converter.mjs"
+                    value={converter.name}
+                    readOnly={selectedConverter !== undefined}
+                    className="input w-full min-w-0 validator"
+                    required
+                    pattern=".*\.(c|m)?js$"
+                />
+            </div>
             <TextareaField
                 name="converter_code"
                 label={t(($) => $.code)}
                 rows={5}
                 value={converter.code}
                 onChange={onCodeChange}
-                className="textarea validator w-full"
+                className="textarea validator h-[clamp(10rem,40dvh,28rem)] w-full resize-y font-mono"
                 required
             />
-            <div className="join join-horizontal mt-2">
-                <Button<void> onClick={onSave} disabled={!canSave} className="btn btn-success join-item">
+            <div className="mt-2 flex flex-wrap justify-end gap-2">
+                <Button<void> onClick={onSave} disabled={!canSave} className="btn btn-primary">
                     {t(($) => $.save, { ns: "common" })}
                 </Button>
                 <ConfirmButton<void>
                     onClick={onRemove}
                     disabled={!selectedConverter}
-                    className="btn btn-error join-item"
+                    className="btn btn-error btn-outline tooltip-bottom tooltip-end"
                     title={t(($) => $.delete, { ns: "common" })}
                     modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                     modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -206,7 +206,7 @@ const ExternalConverterTab = ({ sourceIdx }: DevConsoleTabProps) => {
             </div>
         </>
     ) : (
-        <div className="alert alert-info alert-soft mb-2" role="alert">
+        <div className="alert alert-info alert-soft mb-2 wrap-anywhere" role="alert">
             <FontAwesomeIcon icon={faCircleInfo} size="2xl" />
             {t(($) => $.disabled, { ns: "common" })}
             <a href={ENABLE_EXTERNAL_JS_URL} target="_blank" rel="noreferrer" className="link link-hover">
@@ -236,9 +236,9 @@ const ExternalExtensionTab = ({ sourceIdx }: DevConsoleTabProps) => {
     }, [selectedExtension, extension]);
 
     const onSelectChange = useCallback(
-        (event: ChangeEvent<HTMLSelectElement>) => {
-            if (event.target.value) {
-                const foundExtension = extensions.find((conv) => conv.name === event.target.value);
+        (value: string) => {
+            if (value) {
+                const foundExtension = extensions.find((conv) => conv.name === value);
 
                 if (foundExtension) {
                     setSelectedExtension(foundExtension);
@@ -270,53 +270,53 @@ const ExternalExtensionTab = ({ sourceIdx }: DevConsoleTabProps) => {
 
     return externalJsEnabled ? (
         <>
-            <h2 className="text-lg mb-2">{t(($) => $.add_update_external_extension)}</h2>
+            <h2 className="mb-2 text-sm font-semibold">{t(($) => $.add_update_external_extension)}</h2>
             <InfoAlert>
                 <a href={EXTENSIONS_DOCS_URL} target="_blank" rel="noreferrer" className="link link-hover">
                     {t(($) => $.read_the_docs_info, { ns: "common" })}
                 </a>
             </InfoAlert>
-            <SelectField
-                name="extension_name_edit"
-                label={t(($) => $.select_extension_to_edit)}
-                onChange={onSelectChange}
-                value={selectedExtension?.name ?? ""}
-            >
-                <option value="">N/A - {t(($) => $.create_new_extension)}</option>
-                {extensions.map((ext) => (
-                    <option value={ext.name} key={ext.name}>
-                        {ext.name}
-                    </option>
-                ))}
-            </SelectField>
-            <InputField
-                name="extension_name"
-                label={t(($) => $.name, { ns: "common" })}
-                type="text"
-                onChange={onNameChange}
-                placeholder="my_extension.mjs"
-                value={extension.name}
-                readOnly={selectedExtension !== undefined}
-                required
-                pattern=".*\.(c|m)?js$"
-            />
+            <div className="grid gap-x-3 @lg:grid-cols-2">
+                <FieldPicker
+                    revealDown
+                    label={t(($) => $.select_extension_to_edit)}
+                    onChange={onSelectChange}
+                    value={selectedExtension?.name ?? ""}
+                    options={[
+                        { value: "", label: t(($) => $.create_new_extension) },
+                        ...extensions.map(({ name }) => ({ value: name, label: name })),
+                    ]}
+                />
+                <InputField
+                    name="extension_name"
+                    label={t(($) => $.name, { ns: "common" })}
+                    type="text"
+                    onChange={onNameChange}
+                    placeholder="my_extension.mjs"
+                    value={extension.name}
+                    readOnly={selectedExtension !== undefined}
+                    className="input w-full min-w-0 validator"
+                    required
+                    pattern=".*\.(c|m)?js$"
+                />
+            </div>
             <TextareaField
                 name="extension_code"
                 label={t(($) => $.code)}
                 rows={5}
                 value={extension.code}
                 onChange={onCodeChange}
-                className="textarea validator w-full"
+                className="textarea validator h-[clamp(10rem,40dvh,28rem)] w-full resize-y font-mono"
                 required
             />
-            <div className="join join-horizontal mt-2">
-                <Button<void> onClick={onSave} disabled={!canSave} className="btn btn-success join-item">
+            <div className="mt-2 flex flex-wrap justify-end gap-2">
+                <Button<void> onClick={onSave} disabled={!canSave} className="btn btn-primary">
                     {t(($) => $.save, { ns: "common" })}
                 </Button>
                 <ConfirmButton<void>
                     onClick={onRemove}
                     disabled={!selectedExtension}
-                    className="btn btn-error join-item"
+                    className="btn btn-error btn-outline tooltip-bottom tooltip-end"
                     title={t(($) => $.delete, { ns: "common" })}
                     modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                     modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -326,7 +326,7 @@ const ExternalExtensionTab = ({ sourceIdx }: DevConsoleTabProps) => {
             </div>
         </>
     ) : (
-        <div className="alert alert-info alert-soft mb-2" role="alert">
+        <div className="alert alert-info alert-soft mb-2 wrap-anywhere" role="alert">
             <FontAwesomeIcon icon={faCircleInfo} size="2xl" />
             {t(($) => $.disabled, { ns: "common" })}
             <a href={ENABLE_EXTERNAL_JS_URL} target="_blank" rel="noreferrer" className="link link-hover">
@@ -363,12 +363,6 @@ const ActionsTab = ({ sourceIdx }: DevConsoleTabProps) => {
         return true;
     }, [action, jsonPayload]);
 
-    const onSelectChange = useCallback((event: ChangeEvent<HTMLSelectElement>) => {
-        if (event.target.value) {
-            setAction(event.target.value);
-        }
-    }, []);
-
     const onSend = useCallback(async () => {
         await sendMessage(sourceIdx, "bridge/request/action", {
             action,
@@ -378,29 +372,29 @@ const ActionsTab = ({ sourceIdx }: DevConsoleTabProps) => {
 
     return (
         <>
-            <h2 className="text-lg mb-2">{t(($) => $.actions)}</h2>
+            <h2 className="mb-2 text-sm font-semibold">{t(($) => $.actions)}</h2>
             <InfoAlert>
                 <a href={MQTT_TOPICS_DOCS_URL} target="_blank" rel="noreferrer" className="link link-hover">
                     {t(($) => $.read_the_docs_info, { ns: "common" })}
                 </a>
             </InfoAlert>
-            <SelectField name="action" label={t(($) => $.action)} onChange={onSelectChange} value={action}>
-                {actions.map((a) => (
-                    <option value={a} key={a}>
-                        {a}
-                    </option>
-                ))}
-            </SelectField>
+            <FieldPicker
+                revealDown
+                label={t(($) => $.action)}
+                onChange={setAction}
+                value={action}
+                options={actions.map((value) => ({ value, label: value }))}
+            />
             <TextareaField
                 name="payload"
                 label={t(($) => $.payload, { ns: "common" })}
                 rows={5}
                 value={jsonPayload}
                 onChange={(e) => setJsonPayload(e.target.value)}
-                className="textarea validator w-full"
+                className="textarea validator h-[clamp(10rem,40dvh,28rem)] w-full resize-y font-mono"
             />
-            <div className="join join-horizontal mt-2">
-                <Button<void> onClick={onSend} disabled={!canSend} className="btn btn-success">
+            <div className="mt-2 flex flex-wrap justify-end gap-2">
+                <Button<void> onClick={onSend} disabled={!canSend} className="btn btn-primary">
                     {t(($) => $.send, { ns: "common" })}
                 </Button>
             </div>
@@ -421,26 +415,34 @@ function renderTab(sourceIdx: number, tab: TabName) {
     }
 }
 
-const isTabActive = ({ isActive }: NavLinkRenderProps) => (isActive ? "tab tab-active" : "tab");
+const TAB_CLASS =
+    "flex min-h-10 min-w-0 items-center justify-center rounded-field border-b-2 border-transparent px-2 py-1.5 text-center text-xs font-medium wrap-anywhere hover:bg-base-content/10 aria-[current=page]:border-b-primary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary";
 
 export default function DevConsole({ sourceIdx, tab }: DevConsoleProps) {
-    const { t } = useTranslation("devConsole");
+    const { t } = useTranslation(["devConsole", "settings"]);
 
     return (
-        <div className="tabs tabs-border">
-            <NavLink to={`/settings/${sourceIdx}/dev-console/mqtt`} className={isTabActive}>
-                {t(($) => $.mqtt)}
-            </NavLink>
-            <NavLink to={`/settings/${sourceIdx}/dev-console/external_converters`} className={isTabActive}>
-                {t(($) => $.external_converters)}
-            </NavLink>
-            <NavLink to={`/settings/${sourceIdx}/dev-console/external_extensions`} className={isTabActive}>
-                {t(($) => $.external_extensions)}
-            </NavLink>
-            <NavLink to={`/settings/${sourceIdx}/dev-console/actions`} className={isTabActive}>
-                {t(($) => $.actions)}
-            </NavLink>
-            <div className="tab-content block h-full bg-base-100 p-3">{renderTab(sourceIdx, tab)}</div>
+        <div className="@container min-w-0 rounded-field border border-base-content/10">
+            <nav
+                className="grid grid-cols-2 gap-1 rounded-t-field border-b border-base-content/10 bg-base-200/50 p-1 @lg:grid-cols-4"
+                aria-label={t(($) => $.dev_console, { ns: "settings" })}
+            >
+                <NavLink to={`/settings/${sourceIdx}/dev-console/mqtt`} className={TAB_CLASS}>
+                    {t(($) => $.mqtt)}
+                </NavLink>
+                <NavLink to={`/settings/${sourceIdx}/dev-console/external_converters`} className={TAB_CLASS}>
+                    {t(($) => $.external_converters)}
+                </NavLink>
+                <NavLink to={`/settings/${sourceIdx}/dev-console/external_extensions`} className={TAB_CLASS}>
+                    {t(($) => $.external_extensions)}
+                </NavLink>
+                <NavLink to={`/settings/${sourceIdx}/dev-console/actions`} className={TAB_CLASS}>
+                    {t(($) => $.actions)}
+                </NavLink>
+            </nav>
+            <div className="min-w-0 p-2 sm:p-3 [&_fieldset]:min-w-0 [&_fieldset_.label]:whitespace-normal [&_fieldset_.label]:wrap-anywhere">
+                {renderTab(sourceIdx, tab)}
+            </div>
         </div>
     );
 }

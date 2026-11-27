@@ -11,9 +11,11 @@ type Props = {
     onChange: (value: string) => void;
     placeholder?: string;
     disabled?: boolean;
+    detail?: string;
+    revealDown?: boolean;
 };
 
-export default function FieldPicker({ label, value, options, onChange, placeholder, disabled }: Props) {
+export default function FieldPicker({ label, value, options, onChange, placeholder, disabled, detail, revealDown }: Props) {
     const id = useId();
     if (!supportsAnchoredPopover) {
         return (
@@ -22,6 +24,7 @@ export default function FieldPicker({ label, value, options, onChange, placehold
                 label={label}
                 value={value ?? ""}
                 disabled={disabled}
+                detail={detail}
                 className="select w-full"
                 onChange={(event) => onChange(event.target.value)}
             >
@@ -46,7 +49,11 @@ export default function FieldPicker({ label, value, options, onChange, placehold
                 name={`field-${id.replaceAll(":", "")}`}
                 buttonDisabled={disabled}
                 buttonStyle="btn-outline w-full justify-between border-base-content/25"
-                dropdownStyle={FIELD_DROPDOWN_STYLE}
+                dropdownStyle={
+                    revealDown
+                        ? `${FIELD_DROPDOWN_STYLE} origin-top motion-safe:open:animate-[permit-join-reveal_140ms_ease-out]`
+                        : FIELD_DROPDOWN_STYLE
+                }
                 buttonChildren={
                     <span className="flex w-full min-w-0 items-center justify-between gap-2">
                         <span className="sr-only">{label}: </span>
@@ -71,6 +78,7 @@ export default function FieldPicker({ label, value, options, onChange, placehold
                     </li>
                 ))}
             </PopoverDropdown>
+            {detail && <p className="label whitespace-normal">{detail}</p>}
         </fieldset>
     );
 }
