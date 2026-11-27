@@ -115,7 +115,7 @@ const AppLayout = memo(({ children }: AppLayoutProps) => {
                         className="drawer-overlay lg:hidden"
                         onClick={() => setSidebarCollapsed(true)}
                     />
-                    <aside className={`bg-base-200 min-h-screen ${sidebarCollapsed ? "lg:w-16" : "w-64"}`}>
+                    <aside className={`bg-base-200 min-h-screen w-64 max-w-[100dvw]${sidebarCollapsed ? " lg:w-16" : ""}`}>
                         <nav className="flex flex-col h-full w-full">
                             <ul className="menu w-full p-2">
                                 <li>
