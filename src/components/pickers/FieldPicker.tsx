@@ -2,7 +2,7 @@ import { faCaretDown, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useId } from "react";
 import SelectField from "../form-fields/SelectField.js";
-import PopoverDropdown, { FIELD_DROPDOWN_STYLE, supportsAnchoredPopover } from "../PopoverDropdown.js";
+import PopoverDropdown, { FIELD_DROPDOWN_REVEAL_STYLE, FIELD_DROPDOWN_STYLE, supportsAnchoredPopover } from "../PopoverDropdown.js";
 
 type Props = {
     label: string;
@@ -49,11 +49,7 @@ export default function FieldPicker({ label, value, options, onChange, placehold
                 name={`field-${id.replaceAll(":", "")}`}
                 buttonDisabled={disabled}
                 buttonStyle="btn-outline w-full justify-between border-base-content/25"
-                dropdownStyle={
-                    revealDown
-                        ? `${FIELD_DROPDOWN_STYLE} origin-top motion-safe:open:animate-[permit-join-reveal_140ms_ease-out]`
-                        : FIELD_DROPDOWN_STYLE
-                }
+                dropdownStyle={revealDown ? FIELD_DROPDOWN_REVEAL_STYLE : FIELD_DROPDOWN_STYLE}
                 buttonChildren={
                     <span className="flex w-full min-w-0 items-center justify-between gap-2">
                         <span className="sr-only">{label}: </span>

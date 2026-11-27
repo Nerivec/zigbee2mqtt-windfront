@@ -82,6 +82,7 @@ function SchemaPicker({
 
     return (
         <FieldPicker
+            revealDown
             label={required ? `${name} *` : name}
             detail={detail}
             value={value}

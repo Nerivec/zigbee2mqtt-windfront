@@ -2,17 +2,17 @@ import { faClose, faMagnifyingGlass, faTrashCan } from "@fortawesome/free-solid-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, type NavLinkRenderProps, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { useShallow } from "zustand/react/shallow";
 import Button from "../components/Button.js";
 import ConfirmButton from "../components/ConfirmButton.js";
 import DebouncedInput from "../components/form-fields/DebouncedInput.js";
 import FieldPicker from "../components/pickers/FieldPicker.js";
-import SourceDot from "../components/SourceDot.js";
+import SourceNavigation from "../components/SourceNavigation.js";
 import { LOG_LEVELS, LOG_LEVELS_CMAP, LOG_LIMITS } from "../consts.js";
 import { useSearch } from "../hooks/useSearch.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
-import { API_URLS, MULTI_INSTANCE, useAppStore } from "../store.js";
+import { MULTI_INSTANCE, useAppStore } from "../store.js";
 import type { LogMessage } from "../types.js";
 import { getValidSourceIdx } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
@@ -174,8 +174,6 @@ const LogsTab = memo(({ sourceIdx }: LogsTabProps) => {
     );
 });
 
-const isNavActive = ({ isActive }: NavLinkRenderProps) => (isActive ? "menu-active" : undefined);
-
 export default function LogsPage() {
     const navigate = useNavigate();
     const { sourceIdx } = useParams<UrlParams>();
@@ -190,19 +188,7 @@ export default function LogsPage() {
     return (
         <>
             <NavBarContent>
-                {MULTI_INSTANCE && (
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2">
-                        <div className="menu menu-horizontal flex-wrap p-0">
-                            {API_URLS.map((v, idx) => (
-                                <li key={v}>
-                                    <NavLink to={`/logs/${idx}`} className={isNavActive}>
-                                        <SourceDot idx={idx} alwaysShowName />
-                                    </NavLink>
-                                </li>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                <SourceNavigation to={(idx) => `/logs/${idx}`} />
             </NavBarContent>
 
             <LogsTab key={sourceIdx} sourceIdx={numSourceIdx} />

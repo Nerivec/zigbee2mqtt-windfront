@@ -2,12 +2,11 @@ import { faCode, faCogs, faHeartPulse, faInfo, faTerminal, faToolbox } from "@fo
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { lazy, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, type NavLinkRenderProps, useNavigate, useParams } from "react-router";
-import SourceDot from "../components/SourceDot.js";
+import { NavLink, useNavigate, useParams } from "react-router";
+import SourceNavigation from "../components/SourceNavigation.js";
 import type { TabName as DeviceConsoleTabName } from "../components/settings-page/tabs/DevConsole.js";
 import type { TabName as SettingsTabName } from "../components/settings-page/tabs/Settings.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
-import { API_URLS, MULTI_INSTANCE } from "../store.js";
 import { getValidSourceIdx } from "../utils.js";
 
 type TabName = "about" | "health" | "settings" | "tools" | "bridge" | "dev-console";
@@ -41,8 +40,6 @@ function renderTab(sourceIdx: number, tab: TabName, subTab: string | undefined) 
             return <DevConsoleTab key={sourceIdx} sourceIdx={sourceIdx} tab={(subTab as DeviceConsoleTabName) ?? "mqtt"} />;
     }
 }
-
-const isNavActive = ({ isActive }: NavLinkRenderProps) => (isActive ? "menu-active" : undefined);
 
 export default function SettingsPage() {
     const { t } = useTranslation(["settings", "contribute"]);
@@ -101,19 +98,7 @@ export default function SettingsPage() {
     return (
         <>
             <NavBarContent>
-                {MULTI_INSTANCE && (
-                    <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
-                        <div className="menu menu-horizontal flex-wrap gap-1 p-0">
-                            {API_URLS.map((v, idx) => (
-                                <li key={v}>
-                                    <NavLink to={`/settings/${idx}/${tab || "about"}${subTab ? `/${subTab}` : ""}`} className={isNavActive}>
-                                        <SourceDot idx={idx} alwaysShowName />
-                                    </NavLink>
-                                </li>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                <SourceNavigation to={(idx) => `/settings/${idx}/${tab || "about"}${subTab ? `/${subTab}` : ""}`} />
             </NavBarContent>
 
             <div className="@container mb-3 min-w-0 rounded-field border border-base-content/10">

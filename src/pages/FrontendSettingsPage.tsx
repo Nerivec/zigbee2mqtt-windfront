@@ -2,10 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import store2 from "store2";
 import ConfirmButton from "../components/ConfirmButton.js";
-import CheckboxField from "../components/form-fields/CheckboxField.js";
 import NumberField from "../components/form-fields/NumberField.js";
-import SelectField from "../components/form-fields/SelectField.js";
-import { NavBarContent } from "../layout/NavBarContext.js";
+import FieldPicker from "../components/pickers/FieldPicker.js";
 import {
     AUTH_FLAG_KEY,
     AUTH_TOKEN_KEY,
@@ -29,7 +27,7 @@ import {
 import { MULTI_INSTANCE } from "../store.js";
 
 export default function FrontendSettingsPage() {
-    const { t } = useTranslation(["settings", "navbar", "network", "common"]);
+    const { t } = useTranslation(["settings", "navbar", "common"]);
     const [permitJoinTime, setPermitJoinTime] = useState<number>(store2.get(PERMIT_JOIN_TIME_KEY, 254));
     const [maxOnScreenNotifications, setMaxOnScreenNotifications] = useState<number>(store2.get(MAX_ON_SCREEN_NOTIFICATIONS_KEY, 3));
     const [defaultPage, setDefaultPage] = useState<string>(store2.get(DEFAULT_ROUTE_KEY, ""));
@@ -115,42 +113,10 @@ export default function FrontendSettingsPage() {
     }, []);
 
     return (
-        <>
-            <NavBarContent>
-                <div className="flex flex-row flex-wrap flex-1 gap-1.5">
-                    <ConfirmButton<void>
-                        className="btn btn-sm btn-outline btn-error tooltip-bottom"
-                        onClick={resetSettings}
-                        title={t(($) => $.reset_settings)}
-                        modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                    >
-                        {t(($) => $.reset_settings)}
-                    </ConfirmButton>
-                    <ConfirmButton<void>
-                        className="btn btn-sm btn-outline btn-error tooltip-bottom"
-                        onClick={resetAuth}
-                        title={t(($) => $.reset_auth)}
-                        modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                    >
-                        {t(($) => $.reset_auth)}
-                    </ConfirmButton>
-                    <ConfirmButton<void>
-                        className="btn btn-sm btn-outline btn-error tooltip-bottom"
-                        onClick={resetAll}
-                        title={t(($) => $.reset_all)}
-                        modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
-                        modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
-                    >
-                        {t(($) => $.reset_all)}
-                    </ConfirmButton>
-                </div>
-            </NavBarContent>
+        <div className="@container mb-3 grid min-w-0 gap-3">
+            <div className="alert alert-info alert-soft text-sm">{t(($) => $.frontend_notice)}</div>
 
-            <div className="alert alert-info alert-vertical sm:alert-horizontal">{t(($) => $.frontend_notice)}</div>
-
-            <div className="flex flex-row flex-wrap gap-4 mt-3">
+            <div className="grid min-w-0 gap-x-4 gap-y-2 rounded-field border border-base-content/10 bg-base-200/35 p-3 @lg:grid-cols-2 [&>fieldset]:min-w-0 [&_fieldset>div:has(>.range)]:max-w-none [&_fieldset_.range]:w-full">
                 <NumberField
                     type="number"
                     name="permit_join_time"
@@ -173,70 +139,116 @@ export default function FrontendSettingsPage() {
                     initialValue={maxOnScreenNotifications}
                     onSubmit={(value, valid) => valid && value !== "" && setMaxOnScreenNotifications(value)}
                 />
-                <SelectField
-                    name="default_page"
+                <FieldPicker
+                    revealDown
                     label={t(($) => $.default_page)}
                     value={defaultPage}
-                    onChange={(e) => {
-                        if (!e.target.validationMessage) {
-                            setDefaultPage(e.target.value);
-                        }
-                    }}
-                >
-                    <option value="">{t(($) => $.home, { ns: "navbar" })}</option>
-                    <option value="/dashboard">{t(($) => $.dashboard, { ns: "navbar" })}</option>
-                    <option value="/devices">{t(($) => $.devices, { ns: "navbar" })}</option>
-                    <option value="/groups">{t(($) => $.groups, { ns: "navbar" })}</option>
-                    <option value="/reporting">{t(($) => $.reporting, { ns: "navbar" })}</option>
-                    <option value="/bindings">{t(($) => $.bindings, { ns: "navbar" })}</option>
-                    <option value="/ota">{t(($) => $.ota, { ns: "navbar" })}</option>
-                    <option value="/touchlink">{t(($) => $.touchlink, { ns: "navbar" })}</option>
-                    <option value="/network">{t(($) => $.network, { ns: "navbar" })}</option>
-                    <option value="/logs">{t(($) => $.logs, { ns: "navbar" })}</option>
-                    <option value="/activity">{t(($) => $.activity, { ns: "navbar" })}</option>
-                    <option value="/settings">{t(($) => $.settings, { ns: "navbar" })}</option>
-                </SelectField>
-                <CheckboxField
-                    name="hide_static_info_alerts"
-                    label={t(($) => $.hide_static_info_alerts, { ns: "common" })}
-                    onChange={(event) => setHideStaticInfoAlerts(event.target.checked)}
-                    defaultChecked={hideStaticInfoAlerts}
+                    onChange={setDefaultPage}
+                    options={[
+                        { value: "", label: t(($) => $.home, { ns: "navbar" }) },
+                        { value: "/dashboard", label: t(($) => $.dashboard, { ns: "navbar" }) },
+                        { value: "/devices", label: t(($) => $.devices, { ns: "navbar" }) },
+                        { value: "/groups", label: t(($) => $.groups, { ns: "navbar" }) },
+                        { value: "/reporting", label: t(($) => $.reporting, { ns: "navbar" }) },
+                        { value: "/bindings", label: t(($) => $.bindings, { ns: "navbar" }) },
+                        { value: "/ota", label: t(($) => $.ota, { ns: "navbar" }) },
+                        { value: "/touchlink", label: t(($) => $.touchlink, { ns: "navbar" }) },
+                        { value: "/network", label: t(($) => $.network, { ns: "navbar" }) },
+                        { value: "/logs", label: t(($) => $.logs, { ns: "navbar" }) },
+                        { value: "/activity", label: t(($) => $.activity, { ns: "navbar" }) },
+                        { value: "/settings", label: t(($) => $.settings, { ns: "navbar" }) },
+                    ]}
                 />
+                <label className="flex min-h-10 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-field border border-base-content/15 px-3 py-2 text-sm">
+                    <span className="wrap-anywhere">{t(($) => $.hide_static_info_alerts, { ns: "common" })}</span>
+                    <input
+                        type="checkbox"
+                        name="hide_static_info_alerts"
+                        className="toggle toggle-sm toggle-primary shrink-0"
+                        onChange={(event) => setHideStaticInfoAlerts(event.target.checked)}
+                        checked={hideStaticInfoAlerts}
+                    />
+                </label>
             </div>
-            <h2 className="text-lg mt-2">{t(($) => $.home, { ns: "navbar" })}</h2>
-            <div className="flex flex-row flex-wrap gap-4">
-                <CheckboxField
-                    name="show_overview"
-                    label={`${t(($) => $.show, { ns: "common" })}: ${t(($) => $.overview, { ns: "common" })}`}
-                    onChange={(event) => setHomeShowOverview(event.target.checked)}
-                    defaultChecked={homeShowOverview}
-                />
-                <CheckboxField
-                    name="show_activity"
-                    label={`${t(($) => $.show, { ns: "common" })}: ${t(($) => $.activity, { ns: "navbar" })}`}
-                    onChange={(event) => setHomeShowActivity(event.target.checked)}
-                    defaultChecked={homeShowActivity}
-                />
-                <CheckboxField
-                    name="show_group_scenes"
-                    label={`${t(($) => $.show, { ns: "common" })}: ${t(($) => $.group_scenes, { ns: "common" })}`}
-                    onChange={(event) => setHomeShowGroupScenes(event.target.checked)}
-                    defaultChecked={homeShowGroupScenes}
-                />
-            </div>
-            {MULTI_INSTANCE && (
-                <>
-                    <h2 className="text-lg mt-2">{t(($) => $.multi_instance, { ns: "common" })}</h2>
-                    <div className="flex flex-row flex-wrap gap-4">
-                        <CheckboxField
-                            name="show_source_name"
-                            label={t(($) => $.show_source_name, { ns: "common" })}
-                            onChange={(event) => setMiShowSourceName(event.target.checked)}
-                            defaultChecked={miShowSourceName}
+            <section className="min-w-0 rounded-field border border-base-content/10 bg-base-200/35 p-3">
+                <h2 className="mb-2 border-s-2 border-primary/60 ps-2 text-sm font-semibold">{t(($) => $.home, { ns: "navbar" })}</h2>
+                <div className="grid gap-2 @xl:grid-cols-3">
+                    <label className="flex min-h-10 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-field border border-base-content/15 px-3 py-2 text-sm">
+                        <span className="wrap-anywhere">{`${t(($) => $.show, { ns: "common" })}: ${t(($) => $.overview, { ns: "common" })}`}</span>
+                        <input
+                            type="checkbox"
+                            name="show_overview"
+                            className="toggle toggle-sm toggle-primary shrink-0"
+                            onChange={(event) => setHomeShowOverview(event.target.checked)}
+                            checked={homeShowOverview}
                         />
-                    </div>
-                </>
+                    </label>
+                    <label className="flex min-h-10 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-field border border-base-content/15 px-3 py-2 text-sm">
+                        <span className="wrap-anywhere">{`${t(($) => $.show, { ns: "common" })}: ${t(($) => $.activity, { ns: "navbar" })}`}</span>
+                        <input
+                            type="checkbox"
+                            name="show_activity"
+                            className="toggle toggle-sm toggle-primary shrink-0"
+                            onChange={(event) => setHomeShowActivity(event.target.checked)}
+                            checked={homeShowActivity}
+                        />
+                    </label>
+                    <label className="flex min-h-10 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-field border border-base-content/15 px-3 py-2 text-sm">
+                        <span className="wrap-anywhere">{`${t(($) => $.show, { ns: "common" })}: ${t(($) => $.group_scenes, { ns: "common" })}`}</span>
+                        <input
+                            type="checkbox"
+                            name="show_group_scenes"
+                            className="toggle toggle-sm toggle-primary shrink-0"
+                            onChange={(event) => setHomeShowGroupScenes(event.target.checked)}
+                            checked={homeShowGroupScenes}
+                        />
+                    </label>
+                </div>
+            </section>
+            {MULTI_INSTANCE && (
+                <section className="min-w-0 rounded-field border border-base-content/10 bg-base-200/35 p-3">
+                    <h2 className="mb-2 border-s-2 border-primary/60 ps-2 text-sm font-semibold">{t(($) => $.multi_instance, { ns: "common" })}</h2>
+                    <label className="flex min-h-10 min-w-0 cursor-pointer items-center justify-between gap-2 rounded-field border border-base-content/15 px-3 py-2 text-sm">
+                        <span className="wrap-anywhere">{t(($) => $.show_source_name, { ns: "common" })}</span>
+                        <input
+                            type="checkbox"
+                            name="show_source_name"
+                            className="toggle toggle-sm toggle-primary shrink-0"
+                            onChange={(event) => setMiShowSourceName(event.target.checked)}
+                            checked={miShowSourceName}
+                        />
+                    </label>
+                </section>
             )}
-        </>
+            <div className="grid gap-2 rounded-field border border-base-content/10 bg-base-200/35 p-3 @xl:grid-cols-3">
+                <ConfirmButton<void>
+                    className="btn btn-sm h-auto min-h-8 btn-outline btn-error whitespace-normal py-1"
+                    onClick={resetSettings}
+                    title={t(($) => $.reset_settings)}
+                    modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
+                    modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                >
+                    {t(($) => $.reset_settings)}
+                </ConfirmButton>
+                <ConfirmButton<void>
+                    className="btn btn-sm h-auto min-h-8 btn-outline btn-error whitespace-normal py-1"
+                    onClick={resetAuth}
+                    title={t(($) => $.reset_auth)}
+                    modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
+                    modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                >
+                    {t(($) => $.reset_auth)}
+                </ConfirmButton>
+                <ConfirmButton<void>
+                    className="btn btn-sm h-auto min-h-8 btn-outline btn-error whitespace-normal py-1"
+                    onClick={resetAll}
+                    title={t(($) => $.reset_all)}
+                    modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
+                    modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
+                >
+                    {t(($) => $.reset_all)}
+                </ConfirmButton>
+            </div>
+        </div>
     );
 }

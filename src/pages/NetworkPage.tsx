@@ -2,17 +2,17 @@ import { faCheck, faCircleInfo, faCopy, faDownLong, faSync } from "@fortawesome/
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { type ChangeEvent, lazy, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, type NavLinkRenderProps, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import store2 from "store2";
 import type { Zigbee2MQTTAPI } from "zigbee2mqtt";
 import { useShallow } from "zustand/react/shallow";
 import Button from "../components/Button.js";
 import type { NetworkRawDisplayType } from "../components/network-page/index.js";
 import FieldPicker from "../components/pickers/FieldPicker.js";
-import SourceDot from "../components/SourceDot.js";
+import SourceNavigation from "../components/SourceNavigation.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { NETWORK_RAW_DISPLAY_TYPE_KEY } from "../localStoreConsts.js";
-import { API_URLS, MULTI_INSTANCE, useAppStore } from "../store.js";
+import { useAppStore } from "../store.js";
 import { getValidSourceIdx } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
 
@@ -168,6 +168,7 @@ const NetworkTab = memo(({ sourceIdx }: NetworkTabProps) => {
                 >
                     <div className="row-span-2 grid min-w-0 grid-rows-subgrid [&>fieldset]:min-w-0 [&>fieldset]:self-end [&>fieldset]:py-0">
                         <FieldPicker
+                            revealDown
                             label={t(($) => $.type)}
                             value={mapType}
                             options={[
@@ -182,6 +183,7 @@ const NetworkTab = memo(({ sourceIdx }: NetworkTabProps) => {
                     {mapType === "raw" && (
                         <div className="row-span-2 grid min-w-0 grid-rows-subgrid [&>fieldset]:min-w-0 [&>fieldset]:self-end [&>fieldset]:py-0">
                             <FieldPicker
+                                revealDown
                                 label={t(($) => $.display_type)}
                                 value={displayType}
                                 options={[
@@ -225,8 +227,6 @@ const NetworkTab = memo(({ sourceIdx }: NetworkTabProps) => {
     );
 });
 
-const isNavActive = ({ isActive }: NavLinkRenderProps) => (isActive ? "menu-active" : undefined);
-
 export default function NetworkPage() {
     const navigate = useNavigate();
     const { sourceIdx } = useParams<UrlParams>();
@@ -241,17 +241,7 @@ export default function NetworkPage() {
     return (
         <>
             <NavBarContent>
-                {MULTI_INSTANCE && (
-                    <div className="menu menu-horizontal flex-1">
-                        {API_URLS.map((v, idx) => (
-                            <li key={v}>
-                                <NavLink to={`/network/${idx}`} className={isNavActive}>
-                                    <SourceDot idx={idx} alwaysShowName />
-                                </NavLink>
-                            </li>
-                        ))}
-                    </div>
-                )}
+                <SourceNavigation to={(idx) => `/network/${idx}`} />
             </NavBarContent>
 
             <NetworkTab key={sourceIdx} sourceIdx={numSourceIdx} />

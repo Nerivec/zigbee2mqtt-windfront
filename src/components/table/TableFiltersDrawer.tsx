@@ -9,7 +9,7 @@ import type { useTable } from "../../hooks/useTable.js";
 import { MULTI_INSTANCE } from "../../store.js";
 import Button from "../Button.js";
 import DebouncedInput from "../form-fields/DebouncedInput.js";
-import PopoverDropdown, { FIELD_DROPDOWN_STYLE, supportsAnchoredPopover } from "../PopoverDropdown.js";
+import PopoverDropdown, { FIELD_DROPDOWN_REVEAL_STYLE, supportsAnchoredPopover } from "../PopoverDropdown.js";
 
 interface FilterProps<T> {
     column: Column<T>;
@@ -60,7 +60,7 @@ function FilterSelect<T>({ column, label, options, value }: FilterProps<T> & { o
                         <FontAwesomeIcon icon={faCaretDown} />
                     </span>
                 }
-                dropdownStyle={FIELD_DROPDOWN_STYLE}
+                dropdownStyle={FIELD_DROPDOWN_REVEAL_STYLE}
             >
                 {choices.map((option) => (
                     <li key={option.value}>

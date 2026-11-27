@@ -247,7 +247,7 @@ export default function GroupsPage() {
                                 <PopoverDropdown
                                     name="new-group-source"
                                     buttonStyle="btn-outline w-full justify-between border-base-content/25"
-                                    dropdownStyle={FIELD_DROPDOWN_STYLE}
+                                    dropdownStyle={`${FIELD_DROPDOWN_STYLE} origin-top motion-safe:open:animate-[permit-join-reveal_140ms_ease-out]`}
                                     buttonChildren={
                                         <span className="flex w-full min-w-0 items-center justify-between gap-2">
                                             <span className="sr-only">{t(($) => $.source, { ns: "common" })}: </span>

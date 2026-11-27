@@ -252,6 +252,7 @@ export default function TouchlinkPage() {
                 >
                     {MULTI_INSTANCE && (
                         <FieldPicker
+                            revealDown
                             label={t(($) => $.scan_source)}
                             value={String(scanIdx)}
                             options={sourceOptions}
@@ -282,6 +283,7 @@ export default function TouchlinkPage() {
                         >
                             {MULTI_INSTANCE && (
                                 <FieldPicker
+                                    revealDown
                                     label={t(($) => $.source, { ns: "common" })}
                                     value={String(scanIdx)}
                                     options={sourceOptions}

@@ -26,7 +26,7 @@ const SEARCH_LQI_LOW = [QuickFilter.Lqi, 50] as const satisfies Filter;
 const STAT_CLASS =
     "relative flex min-w-0 items-start justify-between gap-2 rounded-field border border-base-content/8 bg-base-100/60 px-3 py-2 wrap-anywhere";
 const STAT_TOOLTIP_CLASS =
-    "link tooltip static before:inset-x-0 before:bottom-0 before:w-full before:max-w-none before:bg-neutral/50 before:[--tt-trans:0] before:[--tt-pos:0px] before:wrap-anywhere after:hidden";
+    "link tooltip static before:inset-x-0 before:bottom-0 before:w-full before:max-w-none before:bg-base-200/40 before:text-base-content before:backdrop-blur-[1px] before:[--tt-trans:0] before:[--tt-pos:0px] before:wrap-anywhere after:hidden";
 
 const Hero = memo(
     ({
