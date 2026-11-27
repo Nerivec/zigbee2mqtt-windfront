@@ -373,7 +373,7 @@ export default function DevicesPage(): JSX.Element {
                             removeDevice={removeDevice}
                             configureDevice={configureDevice}
                             interviewDevice={interviewDevice}
-                            btnClassName="btn-sm"
+                            btnClassName="btn-sm tooltip-end"
                         />
                     );
                 },
@@ -404,7 +404,7 @@ export default function DevicesPage(): JSX.Element {
     return (
         <>
             <NavBarContent>
-                <TableSearch {...table} />
+                <TableSearch {...table} expandSearch />
             </NavBarContent>
 
             <div className="mb-5">

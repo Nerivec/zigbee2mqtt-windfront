@@ -13,6 +13,7 @@ export const DEFAULT_ROUTE_KEY = "default-route";
 
 export const TABLE_FILTERS_KEY = "table-filters";
 export const TABLE_COLUMNS_KEY = "table-columns";
+export const TABLE_COLUMNS_OPEN_KEY = "table-columns-open";
 export const TABLE_SORTING_KEY = "table-sorting";
 
 //-- Home

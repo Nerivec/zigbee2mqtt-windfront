@@ -31,7 +31,7 @@ interface TableProps<T> extends Pick<UseTableProps<T>, "id">, ReturnType<typeof 
 export default function Table<T>({ id, table }: TableProps<T>) {
     return (
         <>
-            <TableHeader table={table} />
+            <TableHeader key={id} id={id} table={table} />
 
             <TableVirtuoso<Row<T>>
                 useWindowScroll
