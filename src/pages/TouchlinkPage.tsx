@@ -7,7 +7,7 @@ import { Link } from "react-router";
 import Button from "../components/Button.js";
 import FloatingCardButton from "../components/FloatingCardButton.js";
 import InputField from "../components/form-fields/InputField.js";
-import SelectField from "../components/form-fields/SelectField.js";
+import FieldPicker from "../components/pickers/FieldPicker.js";
 import SourceDot from "../components/SourceDot.js";
 import Table from "../components/table/Table.js";
 import TableSearch from "../components/table/TableSearch.js";
@@ -201,7 +201,7 @@ export default function TouchlinkPage() {
                                 disabled={resetInProgress || identifyInProgress}
                                 item={[sourceIdx, touchlinkDevice]}
                                 title={t(($) => $.identify)}
-                                className="btn btn-sm btn-square btn-outline btn-primary join-item"
+                                className="btn btn-sm btn-square btn-outline btn-primary join-item tooltip-end"
                                 onClick={onIdentifyClick}
                             >
                                 <FontAwesomeIcon icon={identifyInProgress ? faCircleNotch : faExclamationTriangle} spin={identifyInProgress} />
@@ -210,7 +210,7 @@ export default function TouchlinkPage() {
                                 disabled={resetInProgress || identifyInProgress}
                                 item={[sourceIdx, touchlinkDevice]}
                                 title={t(($) => $.factory_reset)}
-                                className="btn btn-sm btn-square btn-outline btn-error join-item"
+                                className="btn btn-sm btn-square btn-outline btn-error join-item tooltip-end"
                                 onClick={onResetClick}
                             >
                                 <FontAwesomeIcon icon={resetInProgress ? faCircleNotch : faBroom} spin={resetInProgress} />
@@ -234,6 +234,8 @@ export default function TouchlinkPage() {
         sorting: [{ id: "friendly_name", desc: false }],
     });
 
+    const sourceOptions = API_NAMES.map((label, index) => ({ label, value: String(index) }));
+
     return touchlinkScanInProgress ? (
         <div className="flex flex-row justify-center items-center gap-2">
             <span className="loading loading-infinity loading-xl" />
@@ -241,88 +243,80 @@ export default function TouchlinkPage() {
     ) : (
         <>
             <NavBarContent>
-                <TableSearch {...table} />
+                <TableSearch {...table} expandSearch />
             </NavBarContent>
 
-            <div className="flex flex-row flex-wrap justify-center items-center gap-2 mb-3">
-                {MULTI_INSTANCE && (
-                    <SelectField
-                        name="scan_idx_picker"
-                        label={t(($) => $.scan_source)}
-                        value={scanIdx}
-                        onChange={(e) => !e.target.validationMessage && !!e.target.value && setScanIdx(Number.parseInt(e.target.value, 10))}
-                        className="select"
-                    >
-                        <option value="" disabled>
-                            {t(($) => $.select_scan_source)}
-                        </option>
-                        {API_NAMES.map((name, idx) => (
-                            <option key={name} value={idx}>
-                                {name}
-                            </option>
-                        ))}
-                    </SelectField>
-                )}
-                <fieldset className="fieldset self-end">
-                    <Button<number> className="btn btn-outline btn-primary" item={scanIdx} onClick={onScanClick} disabled={touchlinkScanInProgress}>
-                        <FontAwesomeIcon icon={faMagnifyingGlassPlus} />
-                        {t(($) => $.scan)}
-                    </Button>
-                </fieldset>
-                <fieldset className="fieldset self-end ml-auto">
-                    <FloatingCardButton
-                        placement="bottom-end"
-                        canApply={isHueResetValid}
-                        onApply={onHueResetApply}
-                        buttonClassName={"btn btn-outline btn-error"}
-                        buttonIcon={faTools}
-                        buttonTitle={t(($) => $.philips_hue_reset)}
-                        title={t(($) => $.philips_hue_reset)}
-                    >
-                        {MULTI_INSTANCE && (
-                            <SelectField
-                                name="scan_idx_picker"
-                                label={t(($) => $.source, { ns: "common" })}
-                                value={scanIdx}
-                                onChange={(e) => !e.target.validationMessage && !!e.target.value && setScanIdx(Number.parseInt(e.target.value, 10))}
-                                className="select"
-                            >
-                                <option value="" disabled>
-                                    {t(($) => $.source, { ns: "common" })}
-                                </option>
-                                {API_NAMES.map((name, idx) => (
-                                    <option key={name} value={idx}>
-                                        {name}
-                                    </option>
-                                ))}
-                            </SelectField>
-                        )}
-                        <InputField
-                            name="serial_numbers"
-                            label={t(($) => $.serial_numbers)}
-                            type="text"
-                            value={hueSerialNumbersRaw}
-                            onChange={(e) => !e.target.validationMessage && setHueSerialNumbersRaw(e.target.value)}
+            <div className="mb-2 @container rounded-field border border-base-content/10 bg-base-200/35 px-3 py-2">
+                <div
+                    className={`grid items-end gap-x-3 gap-y-2 [&>fieldset]:min-w-0 ${MULTI_INSTANCE ? "@min-[26rem]:grid-cols-2 @min-[26rem]:@max-[40rem]:[&>fieldset:last-child]:col-span-2 @min-[40rem]:grid-cols-3" : "@min-[26rem]:grid-cols-2"}`}
+                >
+                    {MULTI_INSTANCE && (
+                        <FieldPicker
+                            label={t(($) => $.scan_source)}
+                            value={String(scanIdx)}
+                            options={sourceOptions}
+                            placeholder={t(($) => $.select_scan_source)}
+                            onChange={(value) => setScanIdx(Number(value))}
                         />
-                        <div className="collapse collapse-arrow">
-                            <input type="checkbox" />
-                            <div className="collapse-title font-semibold px-0">{t(($) => $.advanced, { ns: "settings" })}</div>
-                            <div className="collapse-content text-sm pb-2 px-2">
-                                <InputField
-                                    name="extended_pan_id"
-                                    label={t(($) => $.extended_pan_id, { ns: "zigbee" })}
-                                    type="text"
-                                    value={hueExtPanId}
-                                    onChange={(e) => !e.target.validationMessage && setHueExtPanId(e.target.value)}
+                    )}
+                    <fieldset className="fieldset">
+                        <Button<number>
+                            className="btn btn-outline btn-primary h-auto min-h-(--size) w-full py-2 whitespace-normal wrap-anywhere"
+                            item={scanIdx}
+                            onClick={onScanClick}
+                            disabled={touchlinkScanInProgress}
+                        >
+                            <FontAwesomeIcon icon={faMagnifyingGlassPlus} />
+                            {t(($) => $.scan)}
+                        </Button>
+                    </fieldset>
+                    <fieldset className="fieldset">
+                        <FloatingCardButton
+                            placement="bottom-end"
+                            canApply={isHueResetValid}
+                            onApply={onHueResetApply}
+                            buttonClassName="btn btn-outline btn-error h-auto min-h-(--size) w-full py-2 whitespace-normal wrap-anywhere"
+                            buttonIcon={faTools}
+                            buttonTitle={t(($) => $.philips_hue_reset)}
+                            title={t(($) => $.philips_hue_reset)}
+                        >
+                            {MULTI_INSTANCE && (
+                                <FieldPicker
+                                    label={t(($) => $.source, { ns: "common" })}
+                                    value={String(scanIdx)}
+                                    options={sourceOptions}
+                                    onChange={(value) => setScanIdx(Number(value))}
                                 />
+                            )}
+                            <InputField
+                                name="serial_numbers"
+                                label={t(($) => $.serial_numbers)}
+                                type="text"
+                                className="input w-full min-w-0"
+                                value={hueSerialNumbersRaw}
+                                onChange={(e) => !e.target.validationMessage && setHueSerialNumbersRaw(e.target.value)}
+                            />
+                            <div className="collapse collapse-arrow">
+                                <input type="checkbox" />
+                                <div className="collapse-title font-semibold px-0">{t(($) => $.advanced, { ns: "settings" })}</div>
+                                <div className="collapse-content text-sm pb-2 px-2">
+                                    <InputField
+                                        name="extended_pan_id"
+                                        label={t(($) => $.extended_pan_id, { ns: "zigbee" })}
+                                        type="text"
+                                        className="input w-full min-w-0"
+                                        value={hueExtPanId}
+                                        onChange={(e) => !e.target.validationMessage && setHueExtPanId(e.target.value)}
+                                    />
+                                </div>
                             </div>
-                        </div>
-                    </FloatingCardButton>
-                </fieldset>
+                        </FloatingCardButton>
+                    </fieldset>
+                </div>
             </div>
 
             <div className="mb-5">
-                <Table id="touchlink-devices" {...table} />
+                <Table id="touchlink-devices" {...table} showTopScrollbar />
             </div>
         </>
     );

@@ -42,7 +42,16 @@ export default function FloatingCardButton({
     const [isAddOpen, setIsAddOpen] = useState(false);
     const { refs, floatingStyles, context } = useFloating({
         open: isAddOpen,
-        onOpenChange: setIsAddOpen,
+        onOpenChange: (open, _event, reason): void => {
+            if (reason === "escape-key" && typeof HTMLElement.prototype.hidePopover === "function") {
+                const nested = refs.floating.current?.querySelector<HTMLElement>("[popover]:popover-open");
+                if (nested) {
+                    nested.hidePopover();
+                    return;
+                }
+            }
+            setIsAddOpen(open);
+        },
         placement,
         middleware: !placement
             ? [offset(8), autoPlacement({ padding: 16, crossAxis: true }), shift({ padding: 16, crossAxis: true }), arrow({ element: arrowRef })]
