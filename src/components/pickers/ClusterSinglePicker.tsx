@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Select, { type SingleValue } from "react-select";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_CLASSNAMES } from "../../consts.js";
 import type { BaseGroupedOption, BaseSelectOption } from "../../types.js";
 import type { ClusterGroup } from "./index.js";
 
@@ -10,11 +10,12 @@ export interface ClusterSinglePickerProps {
     value: string;
     label?: string;
     required?: boolean;
+    themedMenu?: boolean;
     disabled?: boolean;
     onChange(cluster: string): void;
 }
 
-const ClusterSinglePicker = memo(({ clusters, onChange, value, label, disabled, required }: ClusterSinglePickerProps) => {
+const ClusterSinglePicker = memo(({ clusters, onChange, value, label, disabled, required, themedMenu }: ClusterSinglePickerProps) => {
     const { t } = useTranslation(["zigbee", "common"]);
 
     const [options, allOptions] = useMemo(() => {
@@ -76,8 +77,9 @@ const ClusterSinglePicker = memo(({ clusters, onChange, value, label, disabled, 
                         onChange(option.value);
                     }
                 }}
-                className="min-w-64"
-                classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+                className={themedMenu ? "min-w-0" : "min-w-64"}
+                menuPlacement={themedMenu ? "auto" : undefined}
+                classNames={themedMenu ? REACT_SELECT_THEMED_CLASSNAMES : REACT_SELECT_DEFAULT_CLASSNAMES}
             />
         </fieldset>
     );

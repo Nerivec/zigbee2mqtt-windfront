@@ -10,12 +10,11 @@ import Button from "../components/Button.js";
 import ConfirmButton from "../components/ConfirmButton.js";
 import DeviceImage from "../components/device/DeviceImage.js";
 import ReportingRow from "../components/device-page/ReportingRow.js";
-import SelectField from "../components/form-fields/SelectField.js";
 import { ReportingBatchEditModal } from "../components/modal/components/ReportingBatchEditModal.js";
 import { ReportingRuleModal } from "../components/modal/components/ReportingRuleModal.js";
 import IndeterminateCheckbox from "../components/ota-page/IndeterminateCheckbox.js";
 import DevicePicker from "../components/pickers/DevicePicker.js";
-import EndpointPicker from "../components/pickers/EndpointPicker.js";
+import FieldPicker from "../components/pickers/FieldPicker.js";
 import { getClusterAttribute } from "../components/pickers/index.js";
 import { makeDefaultReporting, type ReportingRule } from "../components/reporting/index.js";
 import SourceDot from "../components/SourceDot.js";
@@ -253,7 +252,7 @@ export default function ReportingPage(): JSX.Element {
             },
             {
                 id: "endpoint",
-                size: 85,
+                size: 104,
                 header: t(($) => $.endpoint),
                 accessorFn: ({ rule }) => rule.endpoint,
                 filterFn: "equals",
@@ -319,7 +318,7 @@ export default function ReportingPage(): JSX.Element {
             },
             {
                 id: "actions",
-                size: 150,
+                size: 192,
                 cell: ({
                     row: {
                         original: { sourceIdx, device, rule, bridgeDefinitions, isAnalogAttribute },
@@ -327,7 +326,7 @@ export default function ReportingPage(): JSX.Element {
                 }) => (
                     <div className="join join-horizontal">
                         <Button<void>
-                            className="btn btn-sm btn-square btn-outline btn-primary join-item"
+                            className="btn btn-sm btn-square btn-outline btn-primary join-item tooltip-end"
                             title={t(($) => $.edit, { ns: "common" })}
                             onClick={async () =>
                                 await NiceModal.show(ReportingRuleModal, {
@@ -343,7 +342,7 @@ export default function ReportingPage(): JSX.Element {
                             <FontAwesomeIcon icon={faPenToSquare} />
                         </Button>
                         <ConfirmButton
-                            className="btn btn-sm btn-square btn-outline btn-accent join-item"
+                            className="btn btn-sm btn-square btn-outline btn-accent join-item tooltip-end"
                             item={[sourceIdx, device.ieee_address, rule.endpoint, rule.cluster, rule.attribute]}
                             onClick={onRowSync}
                             title={t(($) => $.sync, { ns: "common" })}
@@ -354,7 +353,7 @@ export default function ReportingPage(): JSX.Element {
                         </ConfirmButton>
                         <ConfirmButton<void>
                             title={t(($) => $.reset, { ns: "common" })}
-                            className="btn btn-sm btn-square btn-warning btn-outline join-item"
+                            className="btn btn-sm btn-square btn-warning btn-outline join-item tooltip-end"
                             onClick={async () =>
                                 // revert to device's default reporting
                                 await applyRule(
@@ -371,7 +370,7 @@ export default function ReportingPage(): JSX.Element {
                         </ConfirmButton>
                         <ConfirmButton<void>
                             title={t(($) => $.disable_periodic, { ns: "common" })}
-                            className="btn btn-sm btn-square btn-error btn-outline join-item"
+                            className="btn btn-sm btn-square btn-error btn-outline join-item tooltip-end"
                             onClick={async () =>
                                 // disable periodic reporting
                                 await applyRule(
@@ -388,7 +387,7 @@ export default function ReportingPage(): JSX.Element {
                         </ConfirmButton>
                         <ConfirmButton<void>
                             title={t(($) => $.terminate, { ns: "common" })}
-                            className="btn btn-sm btn-square btn-error btn-outline join-item"
+                            className="btn btn-sm btn-square btn-error btn-outline join-item tooltip-end"
                             onClick={async () =>
                                 // terminate reporting
                                 await applyRule(
@@ -429,67 +428,66 @@ export default function ReportingPage(): JSX.Element {
     return (
         <>
             <NavBarContent>
-                <TableSearch {...table} />
+                <TableSearch {...table} expandSearch />
             </NavBarContent>
 
-            <div className="flex flex-row flex-wrap justify-center gap-2 mb-2">
-                {MULTI_INSTANCE ? (
-                    <SelectField
-                        name="source"
-                        label={t(($) => $.source, { ns: "common" })}
-                        value={newRuleSourceIdx}
-                        onChange={(e) => {
-                            if (!e.target.validationMessage) {
-                                setNewRuleSourceIdx(Number.parseInt(e.target.value, 10));
+            <div className="mb-2 @container rounded-field border border-base-content/10 bg-base-200/35 px-3 py-2">
+                <div
+                    className={`grid items-end gap-x-3 gap-y-2 [&>fieldset]:min-w-0 [&>fieldset>div]:min-w-0 [&>fieldset>select]:w-full ${MULTI_INSTANCE ? "@min-[26rem]:grid-cols-2 @min-[26rem]:@max-[40rem]:[&>fieldset:last-child]:col-span-2 @min-[40rem]:grid-cols-[minmax(7rem,1fr)_minmax(14rem,2fr)_minmax(9rem,1fr)]" : "@min-[26rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}`}
+                >
+                    {MULTI_INSTANCE ? (
+                        <FieldPicker
+                            label={t(($) => $.source, { ns: "common" })}
+                            value={String(newRuleSourceIdx)}
+                            options={API_NAMES.map((label, index) => ({ label, value: String(index) }))}
+                            onChange={(value) => {
+                                setNewRuleSourceIdx(Number(value));
                                 setNewRuleDevice(null);
                                 setNewRuleEndpoint("");
+                            }}
+                        />
+                    ) : null}
+                    <DevicePicker
+                        themedMenu
+                        label={t(($) => $.device, { ns: "zigbee" })}
+                        devices={devices[newRuleSourceIdx] ?? []}
+                        value={newRuleDevice?.ieee_address ?? ""}
+                        onChange={(entity) => {
+                            if (entity && "ieee_address" in entity) {
+                                setNewRuleDevice(entity);
+                                setNewRuleEndpoint("");
+                            } else {
+                                setNewRuleDevice(null);
                             }
                         }}
-                        className="select"
-                    >
-                        {API_NAMES.map((name, idx) => (
-                            // biome-ignore lint/suspicious/noArrayIndexKey: not alone
-                            <option key={`${idx}-${name}`} value={idx}>
-                                {name}
-                            </option>
-                        ))}
-                    </SelectField>
-                ) : null}
-                <DevicePicker
-                    label={t(($) => $.device, { ns: "zigbee" })}
-                    devices={devices[newRuleSourceIdx] ?? []}
-                    value={newRuleDevice?.ieee_address ?? ""}
-                    onChange={(entity) => {
-                        if (entity && "ieee_address" in entity) {
-                            setNewRuleDevice(entity);
-                            setNewRuleEndpoint("");
-                        } else {
-                            setNewRuleDevice(null);
-                        }
-                    }}
-                    disabled={(devices[newRuleSourceIdx] ?? []).length === 0}
-                />
-                <EndpointPicker
-                    label={t(($) => $.source_endpoint, { ns: "common" })}
-                    values={availableEndpoints}
-                    value={newRuleEndpoint}
-                    disabled={!newRuleDevice}
-                    onChange={(endpoint) => setNewRuleEndpoint(String(endpoint))}
-                />
-                {newRuleDevice && newRuleDraft ? (
-                    <ReportingRow
-                        sourceIdx={newRuleSourceIdx}
-                        rule={newRuleDraft}
-                        bridgeDefinitions={allBridgeDefinitions[newRuleSourceIdx]}
-                        device={newRuleDevice}
-                        onApply={applyNewRule}
-                        showDivider={false}
+                        disabled={(devices[newRuleSourceIdx] ?? []).length === 0}
                     />
+                    <FieldPicker
+                        label={t(($) => $.source_endpoint, { ns: "common" })}
+                        options={Array.from(availableEndpoints, (endpoint) => ({ label: String(endpoint), value: String(endpoint) }))}
+                        value={newRuleEndpoint}
+                        placeholder={t(($) => $.select_endpoint, { ns: "common" })}
+                        disabled={!newRuleDevice || availableEndpoints.size === 0 || (newRuleEndpoint !== "" && availableEndpoints.size === 1)}
+                        onChange={setNewRuleEndpoint}
+                    />
+                </div>
+                {newRuleDevice && newRuleDraft ? (
+                    <div className="mt-2 min-w-0 border-t border-dashed border-base-content/20 pt-2">
+                        <ReportingRow
+                            sourceIdx={newRuleSourceIdx}
+                            rule={newRuleDraft}
+                            bridgeDefinitions={allBridgeDefinitions[newRuleSourceIdx]}
+                            device={newRuleDevice}
+                            onApply={applyNewRule}
+                            showDivider={false}
+                            responsive
+                        />
+                    </div>
                 ) : null}
             </div>
 
-            <div className="mb-5">
-                <div className="flex flex-row flex-wrap gap-2 px-2 pb-3">
+            <div className="mb-2 @container">
+                <div className="grid grid-cols-1 gap-2 @min-[28rem]:grid-cols-2 @min-[56rem]:grid-cols-4 [&>.btn]:h-auto [&>.btn]:min-h-(--size) [&>.btn]:min-w-0 [&>.btn]:py-1.5 [&>.btn]:whitespace-normal [&>.btn]:wrap-anywhere">
                     <Button<void>
                         className="btn btn-outline btn-error btn-sm"
                         title={t(($) => $.edit_selected, { ns: "common" })}
@@ -542,7 +540,7 @@ export default function ReportingPage(): JSX.Element {
             </div>
 
             <div className="mb-5">
-                <Table id="all-reportings" {...table} />
+                <Table id="all-reportings" {...table} showTopScrollbar />
             </div>
         </>
     );

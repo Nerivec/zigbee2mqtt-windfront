@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Select, { type SingleValue } from "react-select";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_CLASSNAMES } from "../../consts.js";
 import type { AppState } from "../../store.js";
 import type { BaseGroupedOption, BaseSelectOption, Device, Group } from "../../types.js";
 
@@ -12,11 +12,12 @@ interface DevicePickerProps {
     detail?: string;
     required?: boolean;
     disabled?: boolean;
+    themedMenu?: boolean;
     groups?: Group[];
     onChange(device?: Device | Group): void;
 }
 
-const DevicePicker = memo(({ devices, value, label, detail, required, disabled, onChange, groups = [] }: DevicePickerProps) => {
+const DevicePicker = memo(({ devices, value, label, detail, required, disabled, themedMenu, onChange, groups = [] }: DevicePickerProps) => {
     const { t } = useTranslation("common");
 
     const onSelectHandler = (option: SingleValue<BaseSelectOption>): void => {
@@ -84,8 +85,9 @@ const DevicePicker = memo(({ devices, value, label, detail, required, disabled, 
                 isSearchable
                 isDisabled={disabled}
                 onChange={onSelectHandler}
-                className="min-w-64"
-                classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+                className={themedMenu ? "min-w-0" : "min-w-64"}
+                menuPlacement={themedMenu ? "auto" : undefined}
+                classNames={themedMenu ? REACT_SELECT_THEMED_CLASSNAMES : REACT_SELECT_DEFAULT_CLASSNAMES}
             />
             {detail && <span className="label">{detail}</span>}
         </fieldset>

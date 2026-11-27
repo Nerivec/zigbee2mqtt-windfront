@@ -1,4 +1,5 @@
 import type { Props as ReactSelectProps } from "react-select";
+import type { BaseSelectOption } from "./types.js";
 
 export const AVAILABILITY_FEATURE_TOPIC_ENDING = "/availability";
 
@@ -111,4 +112,12 @@ export const REACT_SELECT_DEFAULT_CLASSNAMES: ReactSelectProps<any>["classNames"
     placeholder: () => "text-base-content/60 truncate",
     singleValue: () => "text-base-content truncate",
     valueContainer: () => "gap-1 py-1 min-w-0",
+};
+
+export const REACT_SELECT_THEMED_CLASSNAMES: ReactSelectProps<BaseSelectOption, false>["classNames"] = {
+    ...REACT_SELECT_DEFAULT_CLASSNAMES,
+    menu: () =>
+        "w-full! rounded-field border border-primary/45 bg-[color-mix(in_srgb,var(--color-base-200),var(--color-primary)_8%)] text-base-content shadow-lg z-10!",
+    option: ({ isFocused, isSelected }) =>
+        `cursor-pointer px-3 py-2 wrap-anywhere${isSelected ? " bg-primary/20" : isFocused ? " bg-primary/10" : ""}`,
 };

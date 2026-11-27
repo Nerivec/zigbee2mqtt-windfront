@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import type { Column } from "@tanstack/react-table";
 import { type JSX, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Select from "react-select";
+import Select, { components, type InputProps } from "react-select";
 import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
 import type { useTable } from "../../hooks/useTable.js";
 import { MULTI_INSTANCE } from "../../store.js";
@@ -17,6 +17,11 @@ interface FilterProps<T> {
 }
 
 type FilterOption = { value: string; label: string };
+
+function TextFilterInput(props: InputProps<FilterOption, false>) {
+    // The filter text stays in the input even after selecting a suggestion.
+    return <components.Input {...props} isHidden={false} />;
+}
 
 function FilterSelect<T>({ column, label, options, value }: FilterProps<T> & { options: FilterOption[]; value: string }) {
     const { t } = useTranslation("common");
@@ -223,6 +228,7 @@ function TextFilter<T>({ column, label }: FilterProps<T>) {
                     placeholder=""
                     value={null}
                     inputValue={draft}
+                    components={{ Input: TextFilterInput }}
                     options={options}
                     openMenuOnFocus
                     tabSelectsValue={false}

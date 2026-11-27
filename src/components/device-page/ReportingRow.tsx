@@ -23,10 +23,11 @@ interface ReportingRowProps {
     onSync?: ([sourceIdx, id, endpoint, cluster, attribute]: [number, string, number, string, string]) => Promise<void>;
     showDivider: boolean;
     showOnlyApply?: boolean;
+    responsive?: boolean;
 }
 
 const ReportingRow = memo(
-    ({ sourceIdx, rule, bridgeDefinitions, device, onApply, onSync, showDivider, showOnlyApply = false }: ReportingRowProps) => {
+    ({ sourceIdx, rule, bridgeDefinitions, device, onApply, onSync, showDivider, showOnlyApply = false, responsive }: ReportingRowProps) => {
         const [stateRule, setStateRule] = useState(rule);
         const [attrDefinition, setAttrDefinition] = useState<AttributeDefinition | null>(null);
         const { t } = useTranslation(["zigbee", "common"]);
@@ -97,8 +98,15 @@ const ReportingRow = memo(
 
         return (
             <>
-                <div className="flex flex-row flex-wrap gap-2">
+                <div
+                    className={
+                        responsive
+                            ? "grid items-end gap-x-3 gap-y-2 @min-[26rem]:grid-cols-2 @min-[42rem]:grid-cols-3 [&>fieldset]:min-w-0 [&>fieldset>input]:w-full [&>fieldset>div]:min-w-0"
+                            : "flex flex-row flex-wrap gap-2"
+                    }
+                >
                     <ClusterSinglePicker
+                        themedMenu={responsive}
                         label={t(($) => $.cluster)}
                         disabled={!stateRule.endpoint || !stateRule.isNew}
                         clusters={clusters}
@@ -107,6 +115,7 @@ const ReportingRow = memo(
                         required
                     />
                     <AttributePicker
+                        themedMenu={responsive}
                         sourceIdx={sourceIdx}
                         label={t(($) => $.attribute)}
                         disabled={!stateRule.cluster || !stateRule.isNew}
@@ -151,20 +160,21 @@ const ReportingRow = memo(
                     ) : (
                         <fieldset className="fieldset">
                             <legend className="fieldset-legend">{t(($) => $.min_rep_change)}</legend>
-                            <p className="label w-48">N/A</p>
+                            <p className={responsive ? "label min-h-10 items-center" : "label w-48"}>N/A</p>
                         </fieldset>
                     )}
-                    <fieldset className="fieldset ml-auto">
+                    <fieldset className={responsive ? "fieldset" : "fieldset ml-auto"}>
                         <legend className="fieldset-legend">{t(($) => $.actions)}</legend>
                         <div className="join join-horizontal">
                             <Button<ReportingRule>
                                 title={t(($) => $.apply, { ns: "common" })}
-                                className="btn btn-square btn-primary btn-outline join-item"
+                                className={`btn btn-primary btn-outline join-item ${responsive ? "w-full" : "btn-square"}`}
                                 item={stateRule}
                                 onClick={onApply}
                                 disabled={!isValidRule}
                             >
                                 <FontAwesomeIcon icon={faCheck} />
+                                {responsive && t(($) => $.apply, { ns: "common" })}
                             </Button>
                             {!showOnlyApply && onSync !== undefined && !stateRule.isNew ? (
                                 <ConfirmButton
