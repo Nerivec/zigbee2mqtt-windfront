@@ -6,7 +6,7 @@ import type { FeatureWithAnySubFeatures, Group } from "../../../types.js";
 import { sendMessage } from "../../../websocket/WebSocketManager.js";
 import Feature from "../../features/Feature.js";
 import FeatureWrapper from "../../features/FeatureWrapper.js";
-import { getFeatureKey } from "../../features/index.js";
+import { FEATURE_LIST_CLASS_NAME, getFeatureKey } from "../../features/index.js";
 
 type ExposesProps = {
     sourceIdx: number;
@@ -163,7 +163,7 @@ export default function Exposes({ sourceIdx, group }: ExposesProps) {
     );
 
     return refDevice && groupData.length > 0 ? (
-        <div className="list bg-base-100">
+        <div className={FEATURE_LIST_CLASS_NAME}>
             {groupData.map((expose) => (
                 <Feature
                     key={getFeatureKey(expose)}

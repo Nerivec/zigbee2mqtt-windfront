@@ -832,3 +832,6 @@ export function clampList<T>(list: T[], min: number | undefined, max: number | u
 
     return list;
 }
+
+export const FEATURE_LIST_CLASS_NAME =
+    "@container/device-exposes list min-w-0 rounded-field border border-base-content/10 bg-base-200/30 [&_.list-row:where(:nth-child(even))]:bg-base-content/3 [&_.list-row:hover]:bg-primary/8 [&_.list-row:focus-within]:bg-primary/8 motion-safe:[&_.list-row]:transition-colors motion-safe:[&_.list-row]:duration-300 motion-safe:[&_.list-row]:ease-in-out [&_.btn.tooltip]:tooltip-end [&_.btn.tooltip:before]:max-w-40 [&_.btn.tooltip:before]:whitespace-normal";

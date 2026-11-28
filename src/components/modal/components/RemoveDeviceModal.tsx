@@ -1,9 +1,8 @@
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
-import { type ChangeEvent, type JSX, useCallback, useEffect, useState } from "react";
+import { type ChangeEvent, type JSX, useCallback, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Device } from "../../../types.js";
 import Button from "../../Button.js";
-import CheckboxField from "../../form-fields/CheckboxField.js";
 import Modal from "../Modal.js";
 
 type DeviceRemovalButtonProps = {
@@ -14,6 +13,7 @@ type DeviceRemovalButtonProps = {
 
 export const RemoveDeviceModal = NiceModal.create(({ sourceIdx, device, removeDevice }: DeviceRemovalButtonProps): JSX.Element => {
     const modal = useModal();
+    const forceNoticeId = useId();
     const { t } = useTranslation(["zigbee", "common"]);
     const [removeParams, setRemoveParams] = useState({ block: false, force: false, keepConfig: false, clearCache: false });
 
@@ -46,32 +46,47 @@ export const RemoveDeviceModal = NiceModal.create(({ sourceIdx, device, removeDe
             isOpen={modal.visible}
             title={`${t(($) => $.remove_device)} ${device.friendly_name}`}
             footer={
-                <>
-                    <Button className="btn btn-neutral" onClick={modal.remove}>
+                <div className="flex flex-wrap justify-end gap-2">
+                    <Button className="btn btn-neutral min-w-0 max-w-full whitespace-normal wrap-anywhere" onClick={modal.remove}>
                         {t(($) => $.cancel, { ns: "common" })}
                     </Button>
-                    <Button className="btn btn-error ms-1" onClick={onRemoveClick}>
+                    <Button className="btn btn-error min-w-0 max-w-full whitespace-normal wrap-anywhere" onClick={onRemoveClick}>
                         {t(($) => $.delete, { ns: "common" })}
                     </Button>
-                </>
+                </div>
             }
         >
-            <div className="flex flex-col gap-2">
-                <CheckboxField label={t(($) => $.force_remove)} name="force" onChange={onDeviceRemovalParamChange} checked={removeParams.force} />
-                <span className="text-xs opacity-50">{t(($) => $.force_remove_notice)}</span>
-                <CheckboxField label={t(($) => $.block_join)} name="block" onChange={onDeviceRemovalParamChange} checked={removeParams.block} />
-                <CheckboxField
-                    label={t(($) => $.keep_config)}
-                    name="keepConfig"
-                    onChange={onDeviceRemovalParamChange}
-                    checked={removeParams.keepConfig}
-                />
-                <CheckboxField
-                    label={t(($) => $.clear_cache)}
-                    name="clearCache"
-                    onChange={onDeviceRemovalParamChange}
-                    checked={removeParams.clearCache}
-                />
+            <div className="divide-y divide-base-content/10">
+                {(
+                    [
+                        ["force", t(($) => $.force_remove)],
+                        ["block", t(($) => $.block_join)],
+                        ["keepConfig", t(($) => $.keep_config)],
+                        ["clearCache", t(($) => $.clear_cache)],
+                    ] as const
+                ).map(([name, label]) => (
+                    <label key={name} className="flex cursor-pointer items-start gap-3 py-2.5">
+                        <input
+                            type="checkbox"
+                            className="checkbox shrink-0"
+                            name={name}
+                            checked={removeParams[name]}
+                            onChange={onDeviceRemovalParamChange}
+                            aria-labelledby={name === "force" ? `${forceNoticeId}-label` : undefined}
+                            aria-describedby={name === "force" ? forceNoticeId : undefined}
+                        />
+                        <span className="min-w-0 self-center wrap-anywhere text-sm">
+                            <span id={name === "force" ? `${forceNoticeId}-label` : undefined} className="font-medium">
+                                {label}
+                            </span>
+                            {name === "force" && (
+                                <span id={forceNoticeId} className="mt-1 block text-xs text-base-content/70">
+                                    {t(($) => $.force_remove_notice)}
+                                </span>
+                            )}
+                        </span>
+                    </label>
+                ))}
             </div>
         </Modal>
     );
