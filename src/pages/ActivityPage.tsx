@@ -92,10 +92,14 @@ export default function ActivityPage(): JSX.Element {
 
             <div className="flex flex-col mb-5">
                 <ul className="list bg-base-100">
-                    {data.map((entry) => (
+                    {data.map((entry, index) => (
                         <li
                             key={`${entry.device.friendly_name}-${entry.sourceIdx}-${entry.activity}`}
-                            className={`list-row p-2 ${entry.highlighted ? "bg-accent text-accent-content" : ""}`}
+                            className={`list-row p-2 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-in-out ${
+                                entry.highlighted
+                                    ? "bg-accent text-accent-content"
+                                    : `${index % 2 === 1 ? "bg-base-content/3 " : ""}hover:bg-primary/8 focus-within:bg-primary/8`
+                            }`}
                         >
                             <div className="size-10">
                                 <DeviceImage device={entry.device} disabled={entry.device.disabled} noIndicator />

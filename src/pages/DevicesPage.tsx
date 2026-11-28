@@ -408,7 +408,7 @@ export default function DevicesPage(): JSX.Element {
             </NavBarContent>
 
             <div className="mb-5">
-                <Table id="all-devices" {...table} />
+                <Table id="all-devices" {...table} showTopScrollbar />
             </div>
         </>
     );

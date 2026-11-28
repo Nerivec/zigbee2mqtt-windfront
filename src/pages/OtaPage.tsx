@@ -381,7 +381,7 @@ export default function OtaPage() {
             {
                 id: "actions",
                 header: "",
-                minSize: 165,
+                size: 112,
                 accessorFn: ({ state }) => state?.state,
                 cell: ({
                     row: {
@@ -407,7 +407,7 @@ export default function OtaPage() {
                             </Button>
                         </div>
                     ) : (
-                        <div className="join join-horizontal">
+                        <div className="join join-horizontal flex w-full justify-end">
                             <OtaControlGroup
                                 sourceIdx={sourceIdx}
                                 device={device}
@@ -487,6 +487,7 @@ export default function OtaPage() {
                             className="btn btn-outline btn-error btn-sm"
                             item="bridge/request/device/ota_update/check"
                             onClick={actOnFilteredSelected}
+                            hideTooltip
                             title={t(($) => $.check_selected)}
                             modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                             modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -498,6 +499,7 @@ export default function OtaPage() {
                             className="btn btn-outline btn-error btn-sm"
                             item="bridge/request/device/ota_update/update"
                             onClick={actOnFilteredSelected}
+                            hideTooltip
                             title={t(($) => $.update_selected)}
                             modalDescription={t(($) => $.update_selected_info)}
                             modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -509,6 +511,7 @@ export default function OtaPage() {
                             className="btn btn-outline btn-error btn-sm"
                             item="bridge/request/device/ota_update/schedule"
                             onClick={actOnFilteredSelected}
+                            hideTooltip
                             title={t(($) => $.schedule_selected)}
                             modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                             modalCancelLabel={t(($) => $.cancel, { ns: "common" })}
@@ -520,6 +523,7 @@ export default function OtaPage() {
                             className="btn btn-outline btn-error btn-sm"
                             item="bridge/request/device/ota_update/unschedule"
                             onClick={actOnFilteredSelected}
+                            hideTooltip
                             title={t(($) => $.unschedule_selected)}
                             modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                             modalCancelLabel={t(($) => $.cancel, { ns: "common" })}

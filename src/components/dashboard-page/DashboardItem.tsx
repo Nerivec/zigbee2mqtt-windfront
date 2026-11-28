@@ -31,7 +31,7 @@ const DashboardItem = ({
 
     return (
         <div
-            className={`mb-3 card bg-base-200 rounded-box shadow-md motion-safe:transition-shadow motion-safe:duration-200 hover:shadow-[0_0_8px_var(--tw-shadow-color)] hover:shadow-primary/25 ${deviceAvailability === "disabled" ? "card-dash border-warning/40" : deviceAvailability === "offline" ? "card-border border-error/50" : "card-border border-base-300"}`}
+            className={`mb-3 card bg-base-200 rounded-box shadow-md motion-safe:transition-shadow motion-safe:duration-200 hover:shadow-[0_0_8px_var(--tw-shadow-color)] hover:shadow-primary/25 [&_[data-dashboard-feature]]:mb-0 [&_[data-dashboard-feature]]:rounded-field [&_[data-dashboard-feature]]:px-2 [&_[data-dashboard-feature]]:py-1 [&_[data-dashboard-feature]:where(:nth-child(even))]:bg-base-content/3 [&_[data-dashboard-feature]:hover]:bg-primary/8 [&_[data-dashboard-feature]:focus-within]:bg-primary/8 motion-safe:[&_[data-dashboard-feature]]:transition-colors motion-safe:[&_[data-dashboard-feature]]:duration-300 motion-safe:[&_[data-dashboard-feature]]:ease-in-out [&_[data-dashboard-feature-control]>*]:bg-transparent ${deviceAvailability === "disabled" ? "card-dash border-warning/40" : deviceAvailability === "offline" ? "card-border border-error/50" : "card-border border-base-300"}`}
         >
             <EnumPopoverContext.Provider value={true}>
                 <DeviceCard

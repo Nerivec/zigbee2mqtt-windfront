@@ -2,7 +2,7 @@ import { memo, type ReactNode, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import Select, { type SingleValue } from "react-select";
-import { REACT_SELECT_DEFAULT_CLASSNAMES } from "../../consts.js";
+import { REACT_SELECT_DEFAULT_CLASSNAMES, REACT_SELECT_THEMED_MENU } from "../../consts.js";
 import type { TabName } from "../../pages/GroupPage.js";
 import { API_URLS, useAppStore } from "../../store.js";
 import type { BaseSelectOption, Group } from "../../types.js";
@@ -70,7 +70,7 @@ const HeaderGroupSelector = memo(({ currentSourceIdx, currentGroup, tab = "devic
             isSearchable
             onChange={onSelectHandler}
             className="min-w-48 sm:w-auto me-2"
-            classNames={REACT_SELECT_DEFAULT_CLASSNAMES}
+            classNames={{ ...REACT_SELECT_DEFAULT_CLASSNAMES, ...REACT_SELECT_THEMED_MENU }}
         />
     );
 });

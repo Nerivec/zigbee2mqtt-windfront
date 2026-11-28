@@ -150,9 +150,11 @@ export default function GroupsPage() {
                         original: { sourceIdx, group },
                     },
                 }) => (
-                    <Link to={`/group/${sourceIdx}/${group.id}/devices`} className="link link-hover">
-                        {group.id}
-                    </Link>
+                    <div className="text-center">
+                        <Link to={`/group/${sourceIdx}/${group.id}/devices`} className="link link-hover">
+                            {group.id}
+                        </Link>
+                    </div>
                 ),
                 filterFn: "weakEquals",
                 meta: {
@@ -164,6 +166,7 @@ export default function GroupsPage() {
                 size: 125,
                 header: t(($) => $.group_members),
                 accessorFn: ({ group }) => group.members.length ?? 0,
+                cell: ({ renderValue }) => <div className="text-center">{renderValue<number>()}</div>,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",
@@ -174,6 +177,7 @@ export default function GroupsPage() {
                 size: 125,
                 header: t(($) => $.group_scenes),
                 accessorFn: ({ group }) => group.scenes.length ?? 0,
+                cell: ({ renderValue }) => <div className="text-center">{renderValue<number>()}</div>,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",
@@ -323,7 +327,7 @@ export default function GroupsPage() {
             </div>
 
             <div className="mb-5">
-                <Table id="all-groups" {...table} />
+                <Table id="all-groups" {...table} showTopScrollbar />
             </div>
         </>
     );

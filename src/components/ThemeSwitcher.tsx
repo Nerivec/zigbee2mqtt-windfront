@@ -1,10 +1,12 @@
 import { faPaintBrush } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import store2 from "store2";
+import { create } from "zustand";
 import { THEME_KEY } from "../localStoreConsts.js";
-import DialogDropdown from "./DialogDropdown.js";
+import FieldPicker from "./pickers/FieldPicker.js";
 
 const ALL_THEMES = [
     "", // "Default"
@@ -45,9 +47,15 @@ const ALL_THEMES = [
     "Wireframe",
 ];
 
-const ThemeSwitcher = memo(() => {
+const useTheme = create<{ currentTheme: string; setCurrentTheme: (theme: string) => void }>((set) => ({
+    currentTheme: store2.get(THEME_KEY, ""),
+    setCurrentTheme: (currentTheme) => set({ currentTheme }),
+}));
+
+const ThemeSwitcher = memo(({ inSettings = false }: { inSettings?: boolean }) => {
+    const { t } = useTranslation(["network", "common"]);
     const routerLocation = useLocation();
-    const [currentTheme, setCurrentTheme] = useState<string>(store2.get(THEME_KEY, ""));
+    const { currentTheme, setCurrentTheme } = useTheme();
 
     useEffect(() => {
         store2.set(THEME_KEY, currentTheme);
@@ -61,25 +69,19 @@ const ThemeSwitcher = memo(() => {
     }, [currentTheme]);
 
     return (
-        <DialogDropdown
-            buttonChildren={<FontAwesomeIcon icon={faPaintBrush} />}
-            buttonStyle="btn-outline btn-primary"
-            // do not allow theme-switching while on network page due to rendering of reagraph
-            buttonDisabled={routerLocation.pathname.startsWith("/network")}
-        >
-            {ALL_THEMES.map((theme) => (
-                <li key={theme || "default"}>
-                    <input
-                        type="radio"
-                        name="theme-dropdown"
-                        className={`theme-controller w-full font-normal btn btn-block ${currentTheme === theme.toLowerCase() ? "btn-primary" : "btn-ghost"}`}
-                        aria-label={theme || "Default"}
-                        value={theme.toLowerCase()}
-                        onChange={() => setCurrentTheme(theme.toLowerCase())}
-                    />
-                </li>
-            ))}
-        </DialogDropdown>
+        <FieldPicker
+            label={t(($) => $.display_type)}
+            value={currentTheme}
+            options={ALL_THEMES.map((theme) => ({
+                value: theme.toLowerCase(),
+                label: theme || t(($) => $.default, { ns: "common" }),
+            }))}
+            onChange={setCurrentTheme}
+            compactTrigger={inSettings ? undefined : <FontAwesomeIcon icon={faPaintBrush} />}
+            // Reagraph cannot update its theme while the network page is mounted.
+            disabled={routerLocation.pathname.startsWith("/network")}
+            revealDown
+        />
     );
 });
 

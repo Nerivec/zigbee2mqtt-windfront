@@ -100,18 +100,6 @@ const LogsTab = memo(({ sourceIdx }: LogsTabProps) => {
                         options={[{ value: "all", label: t(($) => $.all, { ns: "common" }) }, ...LOG_LEVEL_OPTIONS]}
                         onChange={setLogLevel}
                     />
-                    <label className="fieldset min-w-0 cursor-pointer pb-0">
-                        <span className="fieldset-legend">{t(($) => $.highlight_only)}</span>
-                        <span className="flex min-h-10 items-center rounded-field border border-base-content/15 px-2">
-                            <input
-                                name="highlight_only"
-                                type="checkbox"
-                                checked={highlightOnly}
-                                onChange={(event) => setHighlightOnly(event.target.checked)}
-                                className="toggle toggle-sm toggle-primary"
-                            />
-                        </span>
-                    </label>
                     <FieldPicker
                         label={t(($) => $.logs_limit)}
                         value={String(logsLimit)}
@@ -124,6 +112,18 @@ const LogsTab = memo(({ sourceIdx }: LogsTabProps) => {
                         options={LOG_LEVEL_OPTIONS}
                         onChange={setLogLevelConfig}
                     />
+                    <label className="fieldset min-w-0 cursor-pointer pb-0">
+                        <span className="fieldset-legend">{t(($) => $.highlight_only)}</span>
+                        <span className="flex min-h-10 items-center rounded-field border border-base-content/15 px-2">
+                            <input
+                                name="highlight_only"
+                                type="checkbox"
+                                checked={highlightOnly}
+                                onChange={(event) => setHighlightOnly(event.target.checked)}
+                                className="toggle toggle-sm toggle-primary"
+                            />
+                        </span>
+                    </label>
                 </div>
             </div>
 

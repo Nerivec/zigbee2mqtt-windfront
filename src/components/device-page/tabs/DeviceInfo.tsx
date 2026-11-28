@@ -1,7 +1,7 @@
 import { faCheck, faCheckCircle, faCode, faExclamationTriangle, faSpinner, faSquareArrowUpRight } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import snakeCase from "lodash/snakeCase.js";
-import { memo, useCallback, useMemo } from "react";
+import { memo, type ReactNode, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useShallow } from "zustand/react/shallow";
@@ -141,6 +141,15 @@ ${JSON.stringify(bridgeHealth.devices[device.ieee_address] ?? {})}
     );
 });
 
+function DeviceInfoRow({ label, children }: { label: ReactNode; children: ReactNode }) {
+    return (
+        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 px-3 py-2.5 even:bg-base-content/3 hover:bg-primary/8 focus-within:bg-primary/8 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-in-out">
+            <dt className="font-semibold text-base-content/70">{label}</dt>
+            <dd className="min-w-0 text-end">{children}</dd>
+        </div>
+    );
+}
+
 export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
     const { t } = useTranslation(["zigbee", "availability", "common", "ota"]);
     const deviceStates = useAppStore(useShallow((state) => state.deviceStates[sourceIdx]));
@@ -250,224 +259,212 @@ export default function DeviceInfo({ sourceIdx, device }: DeviceInfoProps) {
     }, [device.interview_state]);
 
     return (
-        <div className="grid min-w-0 items-start gap-4 @2xl:grid-cols-[minmax(8rem,1fr)_3fr]">
-            <figure className="mx-auto flex size-36 items-center justify-center @2xl:h-auto @2xl:w-full @2xl:max-w-64 @2xl:aspect-square">
-                <DeviceImage device={device} otaState={deviceState.update?.state} disabled={device.disabled} noIndicator />
-            </figure>
-            <div className="flex min-w-0 flex-col gap-3">
-                <h2 className="card-title flex-wrap wrap-anywhere">
-                    {device.friendly_name}
-                    <DeviceControlEditName
-                        sourceIdx={sourceIdx}
-                        name={device.friendly_name}
-                        renameDevice={renameDevice}
-                        homeassistantEnabled={homeassistantEnabled}
-                        style="btn-link btn-md btn-square"
-                    />
-                </h2>
-                <div className="flex flex-row flex-wrap gap-2">
-                    <span className={`badge ${device.definition ? SOURCE_BADGE_COLOR[device.definition.source] : ""}`}>
-                        {device.definition ? <FontAwesomeIcon icon={SOURCE_BADGE_ICON[device.definition.source]} /> : null}
-                        {t(($) => (device.definition ? $[device.definition.source] : $.unsupported))}
-                    </span>
-                    {!device.supported && (
-                        <span className="badge">
-                            <Link target="_blank" rel="noopener noreferrer" to={SUPPORT_NEW_DEVICES_DOCS_URL} className="link link-hover">
-                                {t(($) => $.how_to_add_support)}
-                            </Link>
+        <div className="grid min-w-0 gap-3">
+            <div className="grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3 rounded-field border border-base-content/10 bg-base-200/35 p-3 @lg:grid-cols-[6rem_minmax(0,1fr)] @lg:gap-4">
+                <figure className="flex aspect-square min-w-0 items-center justify-center">
+                    <DeviceImage device={device} otaState={deviceState.update?.state} disabled={device.disabled} noIndicator />
+                </figure>
+                <div className="grid min-w-0 items-center gap-2 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,auto)] @2xl:gap-x-4">
+                    <h2 className="card-title flex-wrap gap-1 text-base wrap-anywhere">
+                        {device.friendly_name}
+                        <DeviceControlEditName
+                            sourceIdx={sourceIdx}
+                            name={device.friendly_name}
+                            renameDevice={renameDevice}
+                            homeassistantEnabled={homeassistantEnabled}
+                            style="btn-ghost btn-sm btn-square text-primary"
+                        />
+                    </h2>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2 @2xl:col-start-1">
+                        <span
+                            className={`badge h-auto min-h-6 max-w-full whitespace-normal ${device.definition ? SOURCE_BADGE_COLOR[device.definition.source] : ""}`}
+                        >
+                            {device.definition ? <FontAwesomeIcon icon={SOURCE_BADGE_ICON[device.definition.source]} /> : null}
+                            {t(($) => (device.definition ? $[device.definition.source] : $.unsupported))}
                         </span>
-                    )}
-                    {device.definition?.source === "external" && (
-                        <span className="badge">
-                            <SubmitConverterLink sourceIdx={sourceIdx} device={device} />
+                        {!device.supported && (
+                            <span className="badge h-auto min-h-6 max-w-full whitespace-normal">
+                                <Link target="_blank" rel="noopener noreferrer" to={SUPPORT_NEW_DEVICES_DOCS_URL} className="link link-hover">
+                                    {t(($) => $.how_to_add_support)}
+                                </Link>
+                            </span>
+                        )}
+                        {device.definition?.source === "external" && (
+                            <span className="badge h-auto min-h-6 max-w-full whitespace-normal">
+                                <SubmitConverterLink sourceIdx={sourceIdx} device={device} />
+                            </span>
+                        )}
+                    </div>
+                    <div className="flex min-w-0 flex-col items-start gap-2 text-wrap wrap-anywhere text-base-content/70 @2xl:col-start-2 @2xl:row-span-2 @2xl:row-start-1 @2xl:max-w-72 @2xl:items-end @2xl:text-end">
+                        <span
+                            className="badge h-auto min-h-6 max-w-full whitespace-normal opacity-70 tooltip tooltip-bottom before:max-w-40"
+                            data-tip={device.interview_state}
+                        >
+                            {t(($) => $.interview_state)}: {deviceInterviewState}
                         </span>
-                    )}
-                    <span className="badge opacity-70 tooltip tooltip-bottom tooltip-end" data-tip={device.interview_state}>
-                        {t(($) => $.interview_state)}: {deviceInterviewState}
-                    </span>
+                        {device.description || ""}
+                        <DeviceControlUpdateDesc device={device} setDeviceDescription={setDeviceDescription} />
+                    </div>
                 </div>
-                <div className="flex flex-row flex-wrap items-center gap-2 text-wrap wrap-anywhere text-base-content/70">
-                    {device.description || ""}
-                    <DeviceControlUpdateDesc device={device} setDeviceDescription={setDeviceDescription} />
-                </div>
-                <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-3 border-t border-base-content/10 pt-3 text-sm wrap-anywhere">
-                    <div className="font-semibold text-base-content/70">{t(($) => $.type)}</div>
-                    <div className="min-w-0 text-end">
-                        <p className="font-semibold">{device.type}</p>
-                        <p className="text-base-content/50">
-                            {device.type === "GreenPower"
-                                ? "GreenPower"
-                                : t(($) => $[snakeCase(device.power_source || "unknown") as SnakeCasePowerSource])}
+            </div>
+            <dl className="rounded-field border border-base-content/10 text-sm wrap-anywhere">
+                <DeviceInfoRow label={t(($) => $.type)}>
+                    <p className="font-semibold">{device.type}</p>
+                    <p className="text-base-content/50">
+                        {device.type === "GreenPower"
+                            ? "GreenPower"
+                            : t(($) => $[snakeCase(device.power_source || "unknown") as SnakeCasePowerSource])}
+                        <span className="ms-3">
+                            <PowerSource
+                                showLevel={true}
+                                device={device}
+                                batteryPercent={deviceState.battery as number}
+                                batteryState={deviceState.battery_state as string}
+                                batteryLow={deviceState.battery_low as boolean}
+                            />
+                        </span>
+                    </p>
+                </DeviceInfoRow>
+                <DeviceInfoRow label={t(($) => $.ieee_address)}>
+                    <p className="font-semibold font-mono">{device.ieee_address}</p>
+                    <p className="text-base-content/50">
+                        <span className="tooltip tooltip-bottom max-w-full whitespace-normal [&>.tooltip-content]:start-auto [&>.tooltip-content]:end-0 [&>.tooltip-content]:translate-x-0">
+                            <span className="tooltip-content max-w-44 whitespace-normal">
+                                Organizationally Unique Identifier
+                                <br />
+                                (IEEE Vendor Prefix)
+                            </span>
+                            OUI: {oui}
+                        </span>
+                    </p>
+                </DeviceInfoRow>
+                <DeviceInfoRow label={t(($) => $.network_address)}>
+                    <p className="font-semibold">
+                        <span
+                            className="tooltip tooltip-bottom tooltip-end before:max-w-40 before:whitespace-normal"
+                            data-tip={t(($) => $.network_address_hex)}
+                        >
+                            <span className="font-mono">{toHex(device.network_address)}</span>
+                        </span>
+                    </p>
+                    <p className="text-base-content/50">
+                        {t(($) => $.network_address_dec)}: <span className="font-mono">{device.network_address}</span>
+                    </p>
+                </DeviceInfoRow>
+                <DeviceInfoRow label={t(($) => $.zigbee_model)}>
+                    <p className="font-semibold break-all">{device.model_id}</p>
+                    <p className="text-base-content/50">
+                        <span
+                            className="tooltip tooltip-bottom tooltip-end before:max-w-40 before:whitespace-normal"
+                            data-tip={t(($) => $.zigbee_manufacturer)}
+                        >
+                            {device.manufacturer}
+                        </span>
+                    </p>
+                </DeviceInfoRow>
+                <DeviceInfoRow label={<>{t(($) => $.definition, { ns: "common" })} (Zigbee2MQTT)</>}>
+                    <p className="font-semibold break-all">
+                        <DefinitionLink supported={device.supported} definitionModel={device.definition?.model} icon />
+                        {device.definition?.version && device.definition.version !== "0.0.0" ? ` (v${device.definition.version})` : null}
+                    </p>
+                    <p className="text-base-content/50">
+                        {definitionDescription}
+                        <br />
+                        <VendorLink supported={device.supported} definitionVendor={device.definition?.vendor} icon />
+                    </p>
+                </DeviceInfoRow>
+                {device.software_build_id ? (
+                    <DeviceInfoRow label={t(($) => $.firmware_id)}>
+                        <p className="font-mono font-semibold">{device.software_build_id || "N/A"}</p>
+                        <p className="font-mono text-base-content/50">{device.date_code || "N/A"}</p>
+                    </DeviceInfoRow>
+                ) : null}
+                {canOta ? (
+                    <DeviceInfoRow label={t(($) => $.firmware_version, { ns: "ota" })}>
+                        <p className="font-semibold">
+                            {deviceState.update?.installed_version ? (
+                                <span className="font-mono">{deviceState.update.installed_version}</span>
+                            ) : (
+                                <span>{t(($) => $.not_assessed, { ns: "common" })}</span>
+                            )}
                             <span className="ms-3">
-                                <PowerSource
-                                    showLevel={true}
+                                <OtaControlGroup
+                                    sourceIdx={sourceIdx}
                                     device={device}
-                                    batteryPercent={deviceState.battery as number}
-                                    batteryState={deviceState.battery_state as string}
-                                    batteryLow={deviceState.battery_low as boolean}
+                                    otaSettings={bridgeConfig.ota}
+                                    state={deviceState.update}
+                                    onCheckClick={onOtaCheckClick}
+                                    onUpdateClick={onOtaUpdateClick}
+                                    onScheduleClick={onOtaScheduleClick}
+                                    onUnscheduleClick={onOtaUnscheduleClick}
                                 />
                             </span>
                         </p>
-                    </div>
-                    <div className="font-semibold text-base-content/70">{t(($) => $.ieee_address)}</div>
-                    <div className="min-w-0 text-end">
-                        <p className="font-semibold font-mono">{device.ieee_address}</p>
-                        <p className="text-base-content/50">
-                            <span className="tooltip tooltip-bottom max-w-full whitespace-normal [&>.tooltip-content]:start-auto [&>.tooltip-content]:end-0 [&>.tooltip-content]:translate-x-0">
-                                <span className="tooltip-content max-w-44 whitespace-normal">
-                                    Organizationally Unique Identifier
-                                    <br />
-                                    (IEEE Vendor Prefix)
-                                </span>
-                                OUI: {oui}
-                            </span>
-                        </p>
-                    </div>
-                    <div className="font-semibold text-base-content/70">{t(($) => $.network_address)}</div>
-                    <div className="min-w-0 text-end">
-                        <p className="font-semibold">
-                            <span
-                                className="tooltip tooltip-bottom tooltip-end before:max-w-40 before:whitespace-normal"
-                                data-tip={t(($) => $.network_address_hex)}
-                            >
-                                <span className="font-mono">{toHex(device.network_address)}</span>
-                            </span>
-                        </p>
-                        <p className="text-base-content/50">
-                            {t(($) => $.network_address_dec)}: <span className="font-mono">{device.network_address}</span>
-                        </p>
-                    </div>
-                    <div className="font-semibold text-base-content/70">{t(($) => $.zigbee_model)}</div>
-                    <div className="min-w-0 text-end">
-                        <p className="font-semibold break-all">{device.model_id}</p>
-                        <p className="text-base-content/50">
-                            <span
-                                className="tooltip tooltip-bottom tooltip-end before:max-w-40 before:whitespace-normal"
-                                data-tip={t(($) => $.zigbee_manufacturer)}
-                            >
-                                {device.manufacturer}
-                            </span>
-                        </p>
-                    </div>
-                    <div className="font-semibold text-base-content/70">{t(($) => $.definition, { ns: "common" })} (Zigbee2MQTT)</div>
-                    <div className="min-w-0 text-end">
+                        {otaInstalledVersion ? (
+                            <p className="text-base-content/50">
+                                {t(($) => $.app, { ns: "ota" })}: {`${otaInstalledVersion[0]} build ${otaInstalledVersion[1]}`}
+                                {" | "}
+                                {t(($) => $.stack, { ns: "ota" })}: {`${otaInstalledVersion[2]} build ${otaInstalledVersion[3]}`}
+                            </p>
+                        ) : null}
+                    </DeviceInfoRow>
+                ) : null}
+                <DeviceInfoRow label={t(($) => $.last_seen)}>
+                    <p className="font-semibold">
+                        <LastSeen
+                            config={bridgeConfig.advanced.last_seen}
+                            lastSeen={deviceState.last_seen}
+                            fallback={t(($) => $.disabled, { ns: "common" })}
+                        />
+                    </p>
+                    <p className="text-base-content/50">
+                        {t(($) => $.availability, { ns: "availability" })}
+                        {": "}
+                        <Availability
+                            availability={availability[device.friendly_name]?.state ?? "offline"}
+                            disabled={device.disabled}
+                            availabilityFeatureEnabled={bridgeConfig.availability.enabled}
+                            availabilityEnabledForDevice={deviceAvailability != null ? !!deviceAvailability : undefined}
+                        />
+                    </p>
+                </DeviceInfoRow>
+                {deviceRecentActivity && (
+                    <DeviceInfoRow label={t(($) => $.recent_activity, { ns: "common" })}>
                         <p className="font-semibold break-all">
-                            <DefinitionLink supported={device.supported} definitionModel={device.definition?.model} icon />
-                            {device.definition?.version && device.definition.version !== "0.0.0" ? ` (v${device.definition.version})` : null}
+                            <SourceDot idx={sourceIdx} autoHide />
+                            {deviceRecentActivity.desc}
                         </p>
-                        <p className="text-base-content/50">
-                            {definitionDescription}
-                            <br />
-                            <VendorLink supported={device.supported} definitionVendor={device.definition?.vendor} icon />
-                        </p>
-                    </div>
-                    {device.software_build_id ? (
-                        <>
-                            <div className="font-semibold text-base-content/70">{t(($) => $.firmware_id)}</div>
-                            <div className="min-w-0 text-end">
-                                <p className="font-mono font-semibold">{device.software_build_id || "N/A"}</p>
-                                <p className="font-mono text-base-content/50">{device.date_code || "N/A"}</p>
-                            </div>
-                        </>
-                    ) : null}
-                    {canOta ? (
-                        <>
-                            <div className="font-semibold text-base-content/70">{t(($) => $.firmware_version, { ns: "ota" })}</div>
-                            <div className="min-w-0 text-end">
-                                <p className="font-semibold">
-                                    {deviceState.update?.installed_version ? (
-                                        <span className="font-mono">{deviceState.update.installed_version}</span>
-                                    ) : (
-                                        <span>{t(($) => $.not_assessed, { ns: "common" })}</span>
-                                    )}
-                                    <span className="ms-3">
-                                        <OtaControlGroup
-                                            sourceIdx={sourceIdx}
-                                            device={device}
-                                            otaSettings={bridgeConfig.ota}
-                                            state={deviceState.update}
-                                            onCheckClick={onOtaCheckClick}
-                                            onUpdateClick={onOtaUpdateClick}
-                                            onScheduleClick={onOtaScheduleClick}
-                                            onUnscheduleClick={onOtaUnscheduleClick}
-                                        />
-                                    </span>
-                                </p>
-                                {otaInstalledVersion ? (
-                                    <p className="text-base-content/50">
-                                        {t(($) => $.app, { ns: "ota" })}: {`${otaInstalledVersion[0]} build ${otaInstalledVersion[1]}`}
-                                        {" | "}
-                                        {t(($) => $.stack, { ns: "ota" })}: {`${otaInstalledVersion[2]} build ${otaInstalledVersion[3]}`}
-                                    </p>
-                                ) : null}
-                            </div>
-                        </>
-                    ) : null}
-                    <div className="font-semibold text-base-content/70">{t(($) => $.last_seen)}</div>
-                    <div className="min-w-0 text-end">
+                        <p className="text-base-content/50">{new Date(deviceRecentActivity.timestamp).toLocaleString()}</p>
+                    </DeviceInfoRow>
+                )}
+                <DeviceInfoRow label="MQTT">
+                    <p className="font-semibold break-all">
+                        {bridgeConfig.mqtt.base_topic}/{device.friendly_name}
+                    </p>
+                    <p className="text-base-content/0">-</p>
+                </DeviceInfoRow>
+                {MULTI_INSTANCE && (
+                    <DeviceInfoRow label={t(($) => $.source, { ns: "common" })}>
                         <p className="font-semibold">
-                            <LastSeen
-                                config={bridgeConfig.advanced.last_seen}
-                                lastSeen={deviceState.last_seen}
-                                fallback={t(($) => $.disabled, { ns: "common" })}
-                            />
+                            <SourceDot idx={sourceIdx} alwaysShowName />
                         </p>
-                        <p className="text-base-content/50">
-                            {t(($) => $.availability, { ns: "availability" })}
-                            {": "}
-                            <Availability
-                                availability={availability[device.friendly_name]?.state ?? "offline"}
-                                disabled={device.disabled}
-                                availabilityFeatureEnabled={bridgeConfig.availability.enabled}
-                                availabilityEnabledForDevice={deviceAvailability != null ? !!deviceAvailability : undefined}
-                            />
-                        </p>
-                    </div>
-                    {deviceRecentActivity && (
-                        <>
-                            <div className="font-semibold text-base-content/70">{t(($) => $.recent_activity, { ns: "common" })}</div>
-                            <div className="min-w-0 text-end">
-                                <p className="font-semibold break-all">
-                                    <SourceDot idx={sourceIdx} autoHide />
-                                    {deviceRecentActivity.desc}
-                                </p>
-                                <p className="text-base-content/50">{new Date(deviceRecentActivity.timestamp).toLocaleString()}</p>
-                            </div>
-                        </>
-                    )}
-                    <div className="font-semibold text-base-content/70">MQTT</div>
-                    <div className="min-w-0 text-end">
-                        <p className="font-semibold break-all">
-                            {bridgeConfig.mqtt.base_topic}/{device.friendly_name}
-                        </p>
-                        <p className="text-base-content/0">-</p>
-                    </div>
-                    {MULTI_INSTANCE && (
-                        <>
-                            <div className="font-semibold text-base-content/70">{t(($) => $.source, { ns: "common" })}</div>
-                            <div className="min-w-0 text-end">
-                                <p className="font-semibold">
-                                    <SourceDot idx={sourceIdx} alwaysShowName />
-                                </p>
-                                <p className="text-base-content/50">{API_URLS[sourceIdx]}</p>
-                            </div>
-                        </>
-                    )}
-                </div>
-                <div className="card-actions flex-wrap justify-end gap-2 border-t border-base-content/10 pt-3">
-                    <ReportProblemLink sourceIdx={sourceIdx} device={device} />
-                    <DeviceControlGroup
-                        sourceIdx={sourceIdx}
-                        device={device}
-                        otaState={deviceState.update?.state}
-                        homeassistantEnabled={homeassistantEnabled}
-                        renameDevice={renameDevice}
-                        configureDevice={configureDevice}
-                        btnClassName="tooltip-end before:max-w-40 md:before:max-w-48"
-                        interviewDevice={interviewDevice}
-                        removeDevice={removeDevice}
-                    />
-                </div>
+                        <p className="text-base-content/50">{API_URLS[sourceIdx]}</p>
+                    </DeviceInfoRow>
+                )}
+            </dl>
+            <div className="card-actions flex-wrap justify-end gap-2 border-t border-base-content/10 pt-3">
+                <ReportProblemLink sourceIdx={sourceIdx} device={device} />
+                <DeviceControlGroup
+                    sourceIdx={sourceIdx}
+                    device={device}
+                    otaState={deviceState.update?.state}
+                    homeassistantEnabled={homeassistantEnabled}
+                    renameDevice={renameDevice}
+                    configureDevice={configureDevice}
+                    btnClassName="tooltip-end before:max-w-40 md:before:max-w-48"
+                    interviewDevice={interviewDevice}
+                    removeDevice={removeDevice}
+                />
             </div>
         </div>
     );

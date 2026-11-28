@@ -74,7 +74,7 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
             <div
                 className={
                     responsive
-                        ? `grid items-end gap-x-3 gap-y-2 @min-[26rem]:grid-cols-2 [&>fieldset]:min-w-0 ${stateRule.target.type === "endpoint" ? "@min-[48rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]" : "@min-[26rem]:@max-[48rem]:[&>fieldset:last-child]:col-span-2 @min-[48rem]:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]"}`
+                        ? `grid items-end @min-[0px]/device-binding:items-start gap-x-3 gap-y-2 @min-[26rem]:grid-cols-2 [&>fieldset]:min-w-0 ${stateRule.target.type === "endpoint" ? "@min-[48rem]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] @min-[48rem]/device-binding:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,3fr)]!" : "@min-[26rem]:@max-[48rem]:[&>fieldset:last-child]:col-span-2 @min-[48rem]:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)] @min-[48rem]/device-binding:grid-cols-2!"}`
                         : "flex flex-row flex-wrap gap-2"
                 }
             >
@@ -115,7 +115,7 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
                 ) : !responsive ? (
                     <div className="w-32" />
                 ) : null}
-                <div className={responsive ? "min-w-0" : "grow w-128"}>
+                <div className={responsive ? "min-w-0 @min-[26rem]/device-binding:@max-[48rem]/device-binding:col-span-full" : "grow w-128"}>
                     <ClusterMultiPicker
                         themedMenu={responsive}
                         label={t(($) => $.clusters)}
@@ -124,12 +124,20 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
                         onChange={onClustersChange}
                     />
                 </div>
-                <fieldset className={responsive ? "fieldset min-w-0" : "fieldset ml-auto"}>
-                    <legend className="fieldset-legend">{t(($) => $.actions)}</legend>
+                <fieldset
+                    className={
+                        responsive
+                            ? "fieldset min-w-0 @min-[0px]/device-binding:col-span-full @min-[0px]/device-binding:mt-1 @min-[0px]/device-binding:rounded-field @min-[0px]/device-binding:border @min-[0px]/device-binding:border-base-content/10 @min-[0px]/device-binding:bg-base-300/30 @min-[0px]/device-binding:px-3 @min-[0px]/device-binding:pb-3"
+                            : "fieldset ml-auto"
+                    }
+                >
+                    <legend className="fieldset-legend @min-[0px]/device-binding:px-1 @min-[0px]/device-binding:text-base-content/75">
+                        {t(($) => $.actions)}
+                    </legend>
                     <div
                         className={
                             responsive
-                                ? "flex flex-wrap gap-2 [&>.btn]:h-auto [&>.btn]:min-h-10 [&>.btn]:flex-1 [&>.btn]:whitespace-normal [&>.btn]:py-2"
+                                ? "flex flex-wrap gap-2 [&>.btn]:h-auto [&>.btn]:min-h-10 [&>.btn]:flex-1 [&>.btn]:whitespace-normal [&>.btn]:py-2 @min-[26rem]/device-binding:justify-end @min-[26rem]/device-binding:[&>.btn]:flex-none"
                                 : "join join-horizontal"
                         }
                     >
@@ -148,7 +156,7 @@ const BindRow = memo(({ devices, groups, device, rule, onApply, showDivider, hid
                                 item={["Unbind", stateRule]}
                                 disabled={!isValidRule}
                                 title={t(($) => $.unbind)}
-                                className="btn btn-error btn-outline join-item"
+                                className={`btn btn-error btn-outline${responsive ? "" : " join-item"}`}
                                 onClick={onApply}
                                 modalDescription={t(($) => $.dialog_confirmation_prompt, { ns: "common" })}
                                 modalCancelLabel={t(($) => $.cancel, { ns: "common" })}

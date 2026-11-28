@@ -1,6 +1,6 @@
-import { type JSX, memo, useMemo } from "react";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import DialogDropdown from "./DialogDropdown.js";
+import FieldPicker from "./pickers/FieldPicker.js";
 
 const LOCALES_NAMES_MAP: Record<string, string> = {
     bg: "Български",
@@ -31,38 +31,23 @@ const LOCALES_NAMES_MAP: Record<string, string> = {
     "zh-CN": "简体中文",
 };
 
-const LanguageSwitcher = memo(() => {
-    const { i18n } = useTranslation();
+const LanguageSwitcher = memo(({ inSettings = false }: { inSettings?: boolean }) => {
+    const { t, i18n } = useTranslation("contribute");
     const currentLanguage = LOCALES_NAMES_MAP[i18n.language] ? i18n.language : i18n.language.split("-")[0];
-    const children = useMemo(() => {
-        const languages: JSX.Element[] = [];
-
-        for (const language in i18n.options.resources ?? []) {
-            languages.push(
-                <li
-                    key={language}
-                    onClick={async () => await i18n.changeLanguage(language)}
-                    onKeyUp={async (e) => {
-                        if (e.key === "enter") {
-                            await i18n.changeLanguage(language);
-                        }
-                    }}
-                >
-                    <span className={`dropdown-item${language === currentLanguage ? " menu-active" : ""}`}>
-                        {LOCALES_NAMES_MAP[language]}
-                        {language === "en" ? null : <span className="text-xs text-warning">AI</span>}
-                    </span>
-                </li>,
-            );
-        }
-
-        return languages;
-    }, [currentLanguage, i18n, i18n.options.resources]);
+    const options = Object.keys(i18n.options.resources ?? {}).map((language) => ({
+        value: language,
+        label: language === "en" ? LOCALES_NAMES_MAP[language] : `${LOCALES_NAMES_MAP[language]} · AI`,
+    }));
 
     return (
-        <DialogDropdown buttonChildren={currentLanguage} buttonStyle="btn-outline btn-primary">
-            {children}
-        </DialogDropdown>
+        <FieldPicker
+            label={t(($) => $.translation)}
+            value={currentLanguage}
+            options={options}
+            onChange={(language) => void i18n.changeLanguage(language)}
+            compactTrigger={inSettings ? undefined : currentLanguage}
+            revealDown
+        />
     );
 });
 

@@ -2,7 +2,7 @@ import { faCogs, faObjectGroup } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { lazy, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, type NavLinkRenderProps, useNavigate, useParams } from "react-router";
+import { NavLink, useNavigate, useParams } from "react-router";
 import { useShallow } from "zustand/react/shallow";
 import HeaderGroupSelector from "../components/group-page/HeaderGroupSelector.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
@@ -35,7 +35,8 @@ function renderTab(sourceIdx: number, tab: TabName, group: Group) {
     }
 }
 
-const isTabActive = ({ isActive }: NavLinkRenderProps) => (isActive ? "tab tab-active" : "tab");
+const groupTabClassName =
+    "flex min-h-11 min-w-0 items-center justify-center gap-1.5 border-b-2 border-transparent px-2 py-2 text-center text-xs font-medium text-base-content/80 hover:bg-base-content/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:border-b-primary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary";
 
 export default function GroupPage() {
     const navigate = useNavigate();
@@ -71,27 +72,29 @@ export default function GroupPage() {
                 <HeaderGroupSelector currentSourceIdx={numSourceIdx} currentGroup={group} tab={tab} />
             </NavBarContent>
 
-            <div className="tabs tabs-border mt-2">
-                <NavLink to={`/group/${numSourceIdx}/${groupId}/devices`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faObjectGroup} className="me-2" />
-                    {t(($) => $.devices, { ns: "common" })}
-                </NavLink>
-                <NavLink to={`/group/${numSourceIdx}/${groupId}/exposes`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faObjectGroup} className="me-2" />
-                    {t(($) => $.exposes, { ns: "common" })}
-                </NavLink>
-                <NavLink to={`/group/${numSourceIdx}/${groupId}/settings`} className={isTabActive}>
-                    <FontAwesomeIcon icon={faCogs} className="me-2" />
-                    {t(($) => $.settings)}
-                </NavLink>
-            </div>
+            <div className="@container min-w-0 rounded-field border border-base-content/10">
+                <nav className="grid grid-cols-3 rounded-t-field border-b border-base-content/10 bg-base-200/50">
+                    <NavLink to={`/group/${numSourceIdx}/${groupId}/devices`} className={groupTabClassName}>
+                        <FontAwesomeIcon icon={faObjectGroup} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.devices, { ns: "common" })}</span>
+                    </NavLink>
+                    <NavLink to={`/group/${numSourceIdx}/${groupId}/exposes`} className={groupTabClassName}>
+                        <FontAwesomeIcon icon={faObjectGroup} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.exposes, { ns: "common" })}</span>
+                    </NavLink>
+                    <NavLink to={`/group/${numSourceIdx}/${groupId}/settings`} className={groupTabClassName}>
+                        <FontAwesomeIcon icon={faCogs} className="shrink-0" />
+                        <span className="wrap-anywhere">{t(($) => $.settings)}</span>
+                    </NavLink>
+                </nav>
 
-            <div className="tab-content block h-full bg-base-100 p-3">
-                {tab && group ? (
-                    renderTab(numSourceIdx, tab, group)
-                ) : (
-                    <div className="flex-auto justify-center items-center">{t(($) => $.unknown_group, { ns: "common" })}</div>
-                )}
+                <div className="min-w-0 p-2 sm:p-3">
+                    {tab && group ? (
+                        renderTab(numSourceIdx, tab, group)
+                    ) : (
+                        <div className="flex-auto justify-center items-center">{t(($) => $.unknown_group, { ns: "common" })}</div>
+                    )}
+                </div>
             </div>
         </>
     );

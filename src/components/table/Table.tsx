@@ -89,7 +89,10 @@ const tableComponents: TableComponents<Row<unknown>, boolean> = {
     },
     TableHead: ({ context, children, style, ...props }) => <thead {...props}>{children}</thead>,
     TableRow: ({ item, context, ...props }) => (
-        <tr {...props}>
+        <tr
+            {...props}
+            className={`${props["data-index"] % 2 === 1 ? "bg-base-content/3" : ""} hover:bg-primary/8 focus-within:bg-primary/8 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-in-out`}
+        >
             {item.getVisibleCells().map((cell) => (
                 <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
             ))}

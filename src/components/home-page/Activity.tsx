@@ -38,7 +38,7 @@ const Activity = memo(({ devices, maxRows }: ActivityProps) => {
                             <li
                                 // biome-ignore lint/suspicious/noArrayIndexKey: not alone
                                 key={`${entry.friendlyName}-${entry.sourceIdx}-${entry.activity}-${entry.time}-${i}`}
-                                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 rounded-field px-1 py-1.5 hover:bg-base-200 @md:py-0"
+                                className={`grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 rounded-field px-1 py-1.5 @md:py-0 hover:bg-primary/8 focus-within:bg-primary/8 motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-in-out ${i % 2 === 1 ? "bg-base-content/3" : ""}`}
                             >
                                 <div className="contents min-w-0 wrap-anywhere text-xs font-semibold text-base-content/60 @md:block">
                                     <span className="min-w-0">

@@ -51,7 +51,7 @@ const EnumEditor = memo((props: EnumProps) => {
         return (
             <PopoverDropdown
                 name={popoverName}
-                buttonStyle="btn-outline border-base-content/25 @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0"
+                buttonStyle={`btn-outline border-base-content/25 @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0${minimal ? " btn-sm pointer-coarse:btn-md font-medium" : ""}`}
                 buttonChildren={
                     <span className="inline-flex items-center gap-1 @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:justify-between">
                         <span className="min-w-0 truncate">
@@ -85,7 +85,7 @@ const EnumEditor = memo((props: EnumProps) => {
 
     return minimal ? (
         <select
-            className="select @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0"
+            className={`select @min-[0px]/device-exposes:w-full @min-[0px]/device-exposes:min-w-0${minimal ? " select-sm pointer-coarse:select-md" : ""}`}
             onChange={onSelectChange}
             value={(primitiveValue ? value : value?.value) ?? ""}
         >

@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import store2 from "store2";
 import ConfirmButton from "../components/ConfirmButton.js";
 import NumberField from "../components/form-fields/NumberField.js";
+import LanguageSwitcher from "../components/LanguageSwitcher.js";
 import FieldPicker from "../components/pickers/FieldPicker.js";
+import ThemeSwitcher from "../components/ThemeSwitcher.js";
 import {
     AUTH_FLAG_KEY,
     AUTH_TOKEN_KEY,
@@ -139,6 +141,8 @@ export default function FrontendSettingsPage() {
                     initialValue={maxOnScreenNotifications}
                     onSubmit={(value, valid) => valid && value !== "" && setMaxOnScreenNotifications(value)}
                 />
+                <LanguageSwitcher inSettings />
+                <ThemeSwitcher inSettings />
                 <FieldPicker
                     revealDown
                     label={t(($) => $.default_page)}

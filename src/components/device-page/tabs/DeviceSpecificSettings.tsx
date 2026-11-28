@@ -25,7 +25,7 @@ export default function DeviceSpecificSettings({ sourceIdx, device }: DeviceSpec
     );
 
     return device.definition?.options?.length ? (
-        <div className="@container/device-exposes list min-w-0 rounded-field border border-base-content/10 bg-base-200/30">
+        <div className="@container/device-exposes list min-w-0 rounded-field border border-base-content/10 bg-base-200/30 [&_.list-row:where(:nth-child(even))]:bg-base-content/3 [&_.list-row:hover]:bg-primary/8 [&_.list-row:focus-within]:bg-primary/8 motion-safe:[&_.list-row]:transition-colors motion-safe:[&_.list-row]:duration-300 motion-safe:[&_.list-row]:ease-in-out">
             {device.definition.options.map((option) => (
                 <Feature
                     key={getFeatureKey(option)}

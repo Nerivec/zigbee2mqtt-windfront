@@ -7,7 +7,7 @@ import { useAppStore } from "../../../store.js";
 import type { Group } from "../../../types.js";
 import { sendMessage } from "../../../websocket/WebSocketManager.js";
 import InfoAlert from "../../InfoAlert.js";
-import SettingsList from "../../json-schema/SettingsList.js";
+import SettingsList, { settingsFieldsClassName } from "../../json-schema/SettingsList.js";
 
 type DevicesProps = {
     sourceIdx: number;
@@ -26,18 +26,21 @@ export default function GroupSettings({ sourceIdx, group }: DevicesProps) {
     );
 
     return (
-        <>
+        <div className="grid min-w-0 gap-3">
             <InfoAlert>
                 <a href={GROUP_OPTIONS_DOCS_URL} target="_blank" rel="noreferrer" className="link link-hover">
                     {t(($) => $.read_the_docs_info, { ns: "common" })}
                 </a>
             </InfoAlert>
-            <SettingsList
-                schema={(bridgeInfo.config_schema.definitions.group ?? { properties: {} }) as JSONSchema7}
-                data={bridgeInfo.config.groups[group.id] ?? {}}
-                set={setDeviceOptions}
-                namespace="definitions-group"
-            />
-        </>
+            <div className={settingsFieldsClassName}>
+                <SettingsList
+                    themedSelects
+                    schema={(bridgeInfo.config_schema.definitions.group ?? { properties: {} }) as JSONSchema7}
+                    data={bridgeInfo.config.groups[group.id] ?? {}}
+                    set={setDeviceOptions}
+                    namespace="definitions-group"
+                />
+            </div>
+        </div>
     );
 }

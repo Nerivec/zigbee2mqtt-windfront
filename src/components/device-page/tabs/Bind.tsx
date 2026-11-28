@@ -95,7 +95,7 @@ const BindingEndpointSection = memo(({ endpointId, rules, devices, groups, sourc
     );
 
     return (
-        <section className="card card-border min-w-0 border-base-content/10 bg-base-200/50">
+        <section className="@container/device-binding card card-border min-w-0 border-base-content/10 bg-base-200/50">
             <div className="card-body p-3">
                 <div className="card-title flex-wrap gap-2 border-b border-base-content/10 pb-2 text-base">
                     {t(($) => $.source_endpoint, { ns: "common" })} {endpointId}
