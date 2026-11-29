@@ -252,10 +252,12 @@ class WebSocketManager {
             );
         }
 
-        const authRequired = !!store2.get(`${AUTH_FLAG_KEY}_${idx}`);
+        const urlToken = new URLSearchParams(window.location.search).get("token");
 
-        if (authRequired) {
-            const token = new URLSearchParams(window.location.search).get("token") ?? (store2.get(`${AUTH_TOKEN_KEY}_${idx}`) as string | undefined);
+        if (urlToken) {
+            url.searchParams.append("token", urlToken);
+        } else if (store2.get(`${AUTH_FLAG_KEY}_${idx}`)) {
+            const token = store2.get(`${AUTH_TOKEN_KEY}_${idx}`) as string | undefined;
 
             if (!token) {
                 // trigger LoginPage
