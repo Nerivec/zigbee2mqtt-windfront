@@ -61,6 +61,7 @@ export const OUI = new Map([
     ["006037", "NXP Semiconductors"],
     ["006057", "Murata Manufacturing Co., Ltd."],
     ["007007", "Espressif Inc."],
+    ["007230", "Nordic Semiconductor ASA"],
     ["0080e1", "STMicroelectronics SRL"],
     ["0081f9", "Texas Instruments"],
     ["009d6b", "Murata Manufacturing Co., Ltd."],
