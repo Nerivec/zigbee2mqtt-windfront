@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "SSL cert",
         "frontend-ssl_key": "SSL key",
         "frontend-url": "URL",
+        "frontend-websocket_ping_interval": "frontend-websocket_ping_denbora-tartea",
         "health": "Osasun egiaztapenak",
         "health-interval": "Tartea (min)",
         "health-reset_on_check": "Estatistikak berrabiarazi",
