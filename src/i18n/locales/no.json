@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "SSL sertifikat sti",
         "frontend-ssl_key": "SSL nøkkel sti",
         "frontend-url": "Frontend URL",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Periodiske helsesjekker",
         "health-interval": "Intervall (min)",
         "health-reset_on_check": "Nullstill statistikk",

@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "SSL tanúsítvány útvonal",
         "frontend-ssl_key": "SSL kulcs útvonal",
         "frontend-url": "Frontend URL",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Zigbee2MQTT egészség ellenőrzés",
         "health-interval": "Intervallum (perc)",
         "health-reset_on_check": "Statisztikák reset ellenőrzéskor",

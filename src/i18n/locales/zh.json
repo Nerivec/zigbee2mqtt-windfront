@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "SSL 憑證路徑",
         "frontend-ssl_key": "SSL 金鑰路徑",
         "frontend-url": "前端 URL",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "定期檢查 Zigbee2MQTT 健康",
         "health-interval": "間隔 (分)",
         "health-reset_on_check": "檢查時重設統計",

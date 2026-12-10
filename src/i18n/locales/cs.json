@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "Cesta k veřejnému SSL certifikátu pro HTTPS. Aby bylo HTTPS aktivní, musí být nastavena i položka 'ssl_key'.",
         "frontend-ssl_key": "Cesta k tajnému SSL klíči pro HTTPS. Aby bylo HTTPS aktivní, musí být nastavena i položka 'ssl_cert'.",
         "frontend-url": "Adresa (URL), na které lze frontend otevřít. Aktuálně se používá pouze pro stránku konfigurace zařízení v Home Assistant.",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Pravidelně kontroluje stav (zdraví) běžící instance Zigbee2MQTT.",
         "health-interval": "Interval mezi jednotlivými kontrolami (v minutách).",
         "health-reset_on_check": "Pokud je zapnuto, při každé kontrole se resetují statistiky (platí pouze pro hodnoty, které lze resetovat).",

@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "SSL-Zertifikatspfad für HTTPS (benötigt ssl_key)",
         "frontend-ssl_key": "SSL-Key-Pfad für HTTPS (benötigt ssl_cert)",
         "frontend-url": "URL, unter der das Frontend erreichbar ist",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Zigbee2MQTT Gesundheit periodisch prüfen",
         "health-interval": "Intervall zwischen Prüfungen (Minuten)",
         "health-reset_on_check": "Beim Health-Check Statistiken zurücksetzen",
