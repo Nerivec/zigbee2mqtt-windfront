@@ -426,7 +426,7 @@
         "frontend-ssl_cert": "SSL cert",
         "frontend-ssl_key": "SSL key",
         "frontend-url": "URL",
-        "frontend-websocket_ping_interval": "frontend-websocket_ping_denbora-tartea",
+        "frontend-websocket_ping_interval": "Konektatuta dauden interfazeko bezeroei WebSocket bidez bidaltzen zaizkien ping mezuen arteko tartea, segundotan. WebSocket konexioa irekita mantentzen du, jarduerarik gabeko konexioak ixten dituzten alderantzizko proxyak tartean daudenean ere. Adibidez, Home Assistant Ingress-ek 40 segundo ingururen buruan ixten ditu konexio horiek. Ezarri 0 ping mezuen bidalketa desgaitzeko.",
         "health": "Osasun egiaztapenak",
         "health-interval": "Tartea (min)",
         "health-reset_on_check": "Estatistikak berrabiarazi",

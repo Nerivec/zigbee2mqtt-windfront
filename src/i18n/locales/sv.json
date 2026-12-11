@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "Sökväg SSL-certifikat",
         "frontend-ssl_key": "Sökväg SSL-nyckel",
         "frontend-url": "Frontend-URL",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Periodisk kontroll av Zigbee2MQTT hälsa",
         "health-interval": "Intervall (min)",
         "health-reset_on_check": "Återställ statistik vid kontroll",

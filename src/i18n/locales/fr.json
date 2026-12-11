@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "Chemin du fichier de certificat SSL pour HTTPS. La propriété 'ssl_key' doit être définie pour activer HTTPS.",
         "frontend-ssl_key": "Chemin du fichier clé SSL pour HTTPS. La propriété 'ssl_cert' doit être définie pour activer HTTPS.",
         "frontend-url": "URL d'accès à l'interface, utilisée uniquement pour la page de configuration Home Assistant",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Vérifier périodiquement la santé de Zigbee2MQTT",
         "health-interval": "Intervalle entre les vérifications (en minutes)",
         "health-reset_on_check": "Si vrai, réinitialise les statistiques à chaque vérification (uniquement celles réinitialisables).",

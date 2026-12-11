@@ -426,6 +426,7 @@
         "frontend-ssl_cert": "Đường dẫn tệp chứng chỉ SSL để hiển thị HTTPS. Thuộc tính anh em 'ssl_key' phải được đặt để HTTPS được kích hoạt.",
         "frontend-ssl_key": "Đường dẫn tệp khóa SSL để hiển thị HTTPS. Thuộc tính anh em 'ssl_cert' phải được đặt để HTTPS được kích hoạt.",
         "frontend-url": "URL mà frontend có thể được truy cập, hiện chỉ được sử dụng cho trang cấu hình thiết bị Home Assistant",
+        "frontend-websocket_ping_interval": "Interval in seconds between WebSocket pings sent to connected frontend clients. Keeps the socket alive through reverse proxies that drop idle connections (for example Home Assistant Ingress, about 40 seconds). Set to 0 to disable.",
         "health": "Kiểm tra định kỳ sức khỏe của Zigbee2MQTT",
         "health-interval": "Khoảng thời gian giữa các lần kiểm tra tính bằng phút",
         "health-reset_on_check": "Nếu true, sẽ đặt lại thống kê mỗi khi kiểm tra sức khỏe được thực hiện (chỉ áp dụng cho thống kê có thể được đặt lại).",

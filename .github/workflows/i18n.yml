@@ -27,6 +27,9 @@ jobs:
             - name: Update EN i18n JSON file
               run: node ./scripts/override-z2m-en.mjs
 
+            - name: Update other i18n JSON file
+              run: node ./scripts/update-i18n.ts
+
             - name: Order EN i18n JSON file
               run: node ./scripts/fix-i18n-order.mjs
 
