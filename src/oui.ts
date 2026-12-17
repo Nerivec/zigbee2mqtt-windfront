@@ -663,6 +663,7 @@ export const OUI = new Map([
     ["884aea", "Texas Instruments"],
     ["88546b", "Texas Instruments"],
     ["8856a6", "Espressif Inc."],
+    ["88571d", "Seongji Industry Company"],
     ["885721", "Espressif Inc."],
     ["888c1b", "EM Microelectronic"],
     ["88ba74", "Silicon Laboratories"],
