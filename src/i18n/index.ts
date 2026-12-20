@@ -41,6 +41,7 @@ import huTranslations from "./locales/hu.json" with { type: "json" };
 import itTranslations from "./locales/it.json" with { type: "json" };
 import jaTranslations from "./locales/ja.json" with { type: "json" };
 import koTranslations from "./locales/ko.json" with { type: "json" };
+import mkTranslations from "./locales/mk.json" with { type: "json" };
 import nlTranslations from "./locales/nl.json" with { type: "json" };
 import noTranslations from "./locales/no.json" with { type: "json" };
 import plTranslations from "./locales/pl.json" with { type: "json" };
@@ -53,6 +54,55 @@ import uaTranslations from "./locales/ua.json" with { type: "json" };
 import viTranslations from "./locales/vi.json" with { type: "json" };
 import zhTranslations from "./locales/zh.json" with { type: "json" };
 import zhCnTranslations from "./locales/zh-CN.json" with { type: "json" };
+
+function timeMk(number: number, index: number): [string, string] {
+    let inflectionIndex = 0;
+
+    if (
+        (index === 1 || index === 3 || index === 5 || index === 7 || index === 9 || index === 11 || index === 13) &&
+        !(number % 10 === 1 && number % 100 !== 11)
+    ) {
+        inflectionIndex = 1;
+    }
+
+    return [
+        [["штотуку", "сега"]],
+        [
+            ["пред %s секунда", "за %s секунда"],
+            ["пред %s секунди", "за %s секунди"],
+        ],
+        [["пред една минута", "за една минута"]],
+        [
+            ["пред %s минута", "за %s минута"],
+            ["пред %s минути", "за %s минути"],
+        ],
+        [["пред еден час", "за еден час"]],
+        [
+            ["пред %s час", "за %s час"],
+            ["пред %s часа", "за %s часа"],
+        ],
+        [["вчера", "утре"]],
+        [
+            ["пред %s ден", "за %s ден"],
+            ["пред %s дена", "за %s дена"],
+        ],
+        [["минатата недела", "следната недела"]],
+        [
+            ["пред %s недела", "за %s недела"],
+            ["пред %s недели", "за %s недели"],
+        ],
+        [["минатиот месец", "следниот месец"]],
+        [
+            ["пред %s месец", "за %s месец"],
+            ["пред %s месеци", "за %s месеци"],
+        ],
+        [["пред една година", "за една година"]],
+        [
+            ["пред %s година", "за %s година"],
+            ["пред %s години", "за %s години"],
+        ],
+    ][index][inflectionIndex] as [string, string];
+}
 
 function timeSk(number: number, index: number): [string, string] {
     let inflectionIndex = 0;
@@ -113,6 +163,7 @@ register("hu", timeHu);
 register("it", timeIt);
 register("ja", timeJa);
 register("ko", timeKo);
+register("mk", timeMk);
 register("nl", timeNl);
 register("no", timeNo);
 register("pl", timePl);
@@ -141,6 +192,7 @@ const resources: Resource = {
     it: itTranslations as ResourceLanguage,
     ja: jaTranslations as ResourceLanguage,
     ko: koTranslations as ResourceLanguage,
+    mk: mkTranslations as ResourceLanguage,
     nl: nlTranslations as ResourceLanguage,
     no: noTranslations as ResourceLanguage,
     pl: plTranslations as ResourceLanguage,
