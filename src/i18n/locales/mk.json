@@ -381,7 +381,7 @@
 		"advanced-log_syslog-protocol": "Мрежен протокол преку кој се врши запишувањето (на пр. tcp4, udp4, tls4, unix, unix-connect, итн.).",
 		"advanced-log_syslog-type": "Тип на syslog протокол што се користи (Стандардно: BSD, исто така важечки: 5424).",
 		"advanced-network_key": "Клуч за мрежно шифрирање, промената бара повторно спарување на сите уреди!",
-		"advanced-output": "Како се објавува состојбата ('state') на уредот. json: тема 'zigbee2mqtt/my_bulb' содржина '{"state": "ON"}'. attribute: тема 'zigbee2mqtt/my_bulb/state' содржина 'ON'. attribute_and_json: и json и attribute (види погоре). Home Assistant бара json",
+		"advanced-output": "Како се објавува состојбата ('state') на уредот. json: тема 'zigbee2mqtt/my_bulb' содржина '{\"state\": \"ON\"}'. attribute: тема 'zigbee2mqtt/my_bulb/state' содржина 'ON'. attribute_and_json: и json и attribute (види погоре). Home Assistant бара json",
 		"advanced-pan_id": "Zigbee PAN ID, промената бара повторно спарување на сите уреди!",
 		"advanced-timestamp_format": "Формат на временска ознака во записот (видете на https://github.com/taylorhakes/fecha?tab=readme-ov-file#formatting-tokens за сите поддржани токени)",
 		"advanced-transmit_power": "Моќност на пренос на адаптерот, во dBm (максимумот е често 20, проверете во спецификациите на чипот)",
