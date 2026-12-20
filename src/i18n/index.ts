@@ -58,7 +58,10 @@ import zhCnTranslations from "./locales/zh-CN.json" with { type: "json" };
 function timeMk(number: number, index: number): [string, string] {
     let inflectionIndex = 0;
 
-    if ((index === 1 || index === 3 || index === 5 || index === 7 || index === 9 || index === 11 || index === 13) && !(number % 10 === 1 && number % 100 !== 11)) {
+    if (
+        (index === 1 || index === 3 || index === 5 || index === 7 || index === 9 || index === 11 || index === 13) &&
+        !(number % 10 === 1 && number % 100 !== 11)
+    ) {
         inflectionIndex = 1;
     }
 
