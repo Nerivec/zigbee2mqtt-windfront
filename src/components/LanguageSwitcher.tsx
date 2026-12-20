@@ -17,6 +17,7 @@ const LOCALES_NAMES_MAP: Record<string, string> = {
     it: "Italiano",
     ja: "日本語",
     ko: "한국어",
+    mk: "Македонски"
     nl: "Nederlands",
     no: "Norsk",
     pl: "Polski",
