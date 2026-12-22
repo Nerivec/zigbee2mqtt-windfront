@@ -19,7 +19,7 @@ const Activity = memo(({ devices, maxRows }: ActivityProps) => {
         <section className="card bg-base-100">
             <div className="card-body py-3">
                 <h2 className="card-title">{t(($) => $.recent_activity)}</h2>
-                <ul className={`grid grid-rows-${maxRows} gap-1 w-full`}>
+                <ul className={`grid grid-rows-${maxRows} gap-1 w-full min-w-0`}>
                     {recentActivityFeed.map((entry, i) => {
                         let ieeeAddress: string | undefined = entry.ieeeAddress;
 
@@ -32,32 +32,29 @@ const Activity = memo(({ devices, maxRows }: ActivityProps) => {
                             <li
                                 // biome-ignore lint/suspicious/noArrayIndexKey: not alone
                                 key={`${entry.friendlyName}-${entry.sourceIdx}-${entry.activity}-${entry.time}-${i}`}
-                                className="flex flex-row gap-1 items-center w-full px-1 rounded-field hover:bg-base-200"
+                                className="flex flex-row gap-1 items-center w-full min-w-0 text-xs px-1 rounded-field hover:bg-base-200"
                             >
-                                <div className="text-xs font-semibold opacity-60 min-w-0 flex-1">
+                                <div className="font-semibold opacity-60 min-w-0 flex-1 truncate">
                                     <SourceDot idx={entry.sourceIdx} autoHide namePostfix=" –" className="me-1" />
                                     {ieeeAddress ? (
-                                        <Link
-                                            to={`/device/${entry.sourceIdx}/${ieeeAddress}/info`}
-                                            className="link link-hover font-semibold truncate"
-                                        >
+                                        <Link to={`/device/${entry.sourceIdx}/${ieeeAddress}/info`} className="link link-hover font-semibold">
                                             {entry.friendlyName}
                                         </Link>
                                     ) : (
-                                        <span className="font-semibold truncate">{entry.friendlyName}</span>
+                                        <span className="font-semibold">{entry.friendlyName}</span>
                                     )}
-                                    <span className="text-xs text-base-content/60 truncate">— {entry.activity}</span>
+                                    <span className="text-base-content/60">&nbsp;— {entry.activity}</span>
                                 </div>
-                                <div>
-                                    <p className="text-xs text-base-content/60">{entry.time}</p>
+                                <div className="shrink-0 whitespace-nowrap">
+                                    <p className="text-base-content/60">{entry.time}</p>
                                 </div>
                             </li>
                         );
                     })}
                     {placeholderRows.map((_v, i) => (
                         /** biome-ignore lint/suspicious/noArrayIndexKey: placeholders */
-                        <li key={`placeholder-${i}`} className="flex flex-row gap-3 items-center">
-                            <div className="w-full font-semibold text-xs text-base-content/0">-</div>
+                        <li key={`placeholder-${i}`} className="flex flex-row gap-3 items-center text-xs">
+                            <div className="w-full font-semibold text-base-content/0">-</div>
                         </li>
                     ))}
                 </ul>
