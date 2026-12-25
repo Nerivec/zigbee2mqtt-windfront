@@ -217,7 +217,7 @@
     },
     "network": {
         "begin_info_display": "The display type allows to switch between a data-oriented view and a map view.",
-        "begin_info_routes": "Enabling routes will retrieve the routes table from devices (not all coordinators/devices support this, but failures should not prevent the rest of the data from loading). This is currently only used in the 'data' display.",
+        "begin_info_routes": "Enabling routes will retrieve the routes table from devices (not all coordinators/devices support this, but failures should not prevent the rest of the data from loading). The 'map' display uses them for routers whose last hop is not known.",
         "begin_info_type": "The type is used to retrieve a different network map format. External ones are meant to be copied for use outside of the frontend (some example websites are given once generated).",
         "child": "Child",
         "children": "Children",
@@ -239,7 +239,7 @@
         "legend_edge_toggle": "Toggling relationship edges will change the layout. When disabling one or more, the actual layout of the network is no longer accurately represented.",
         "legend_node_fold": "Node context menu fold/expand button will affect the depending part of the network.",
         "legend_node_select": "Selecting a node will select the depending one-hop part of the network.",
-        "legend_node_siblings": "Only highest-rated siblings are shown, which should roughly match the actual connections of the network.",
+        "legend_node_siblings": "A solid line from a router shows where its messages go on the way to the coordinator, a dashed line only means that the two devices hear each other.",
         "legend_node_size": "Nodes are sized by centrality.",
         "link_distance": "Link distance",
         "load": "Load",

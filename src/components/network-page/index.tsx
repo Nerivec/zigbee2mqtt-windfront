@@ -26,6 +26,23 @@ export const EDGE_RELATIONSHIP_FILL_COLORS = {
 };
 
 /**
+ * Resolve the node that a router's messages go through to reach the coordinator.
+ * @param map
+ * @param ieeeAddr IEEE address of the router
+ * @param lastHop `last_hop` from the state of the router
+ * @return IEEE address of the node (the coordinator if direct), undefined if unknown or not on the map
+ */
+export function resolveUplink(map: Zigbee2MQTTNetworkMap, ieeeAddr: string, lastHop: unknown): string | undefined {
+    if (typeof lastHop === "string") {
+        return map.nodes.find((node) => (lastHop === ieeeAddr ? node.type === "Coordinator" : node.ieeeAddr === lastHop))?.ieeeAddr;
+    }
+
+    return map.links.find(
+        (link) => link.target.ieeeAddr === ieeeAddr && link.routes.some((route) => route.status === "ACTIVE" && route.destinationAddress === 0x0000),
+    )?.source.ieeeAddr;
+}
+
+/**
  * Convert a CSS color using `OffscreenCanvas` to RGBA.
  * @param ctx Rendering context to convert color with.
  * @param color expect in CSS format (e.g. `oklch(25.33% 0.016 252.42);`)
