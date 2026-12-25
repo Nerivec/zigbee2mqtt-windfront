@@ -9,6 +9,7 @@ import type {
     FeatureWithSubFeatures,
     Group,
     LastSeenConfig,
+    LqiInfo,
 } from "./types.js";
 
 // #region Compute
@@ -130,13 +131,6 @@ export const getEndpoints = (entity?: Device | Group | null): Set<string | numbe
     }
 
     return endpoints;
-};
-
-export type LqiInfo = {
-    lqi: number | undefined;
-    lqiKind?: "direct" | "routed";
-    /** friendly name of the last hop if routed */
-    lqiVia?: string;
 };
 
 export const getLqi = (device: Device, state: DeviceState, lastHopLqi: Record<string, number>, devices: Device[]): LqiInfo => {
