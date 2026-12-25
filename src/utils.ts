@@ -1,6 +1,15 @@
 import { saveAs } from "file-saver";
 import { API_URLS } from "./store.js";
-import type { AnySubFeature, BasicFeature, Device, FeatureWithAnySubFeatures, FeatureWithSubFeatures, Group, LastSeenConfig } from "./types.js";
+import type {
+    AnySubFeature,
+    BasicFeature,
+    Device,
+    DeviceState,
+    FeatureWithAnySubFeatures,
+    FeatureWithSubFeatures,
+    Group,
+    LastSeenConfig,
+} from "./types.js";
 
 // #region Compute
 
@@ -121,6 +130,31 @@ export const getEndpoints = (entity?: Device | Group | null): Set<string | numbe
     }
 
     return endpoints;
+};
+
+export type LqiInfo = {
+    lqi: number | undefined;
+    lqiKind?: "direct" | "routed";
+    /** friendly name of the last hop if routed */
+    lqiVia?: string;
+};
+
+export const getLqi = (device: Device, state: DeviceState, lastHopLqi: Record<string, number>, devices: Device[]): LqiInfo => {
+    const linkquality = state.linkquality as number | undefined;
+    const lastHop = state.last_hop as string | null | undefined;
+
+    if (lastHop == null) {
+        return { lqi: linkquality };
+    }
+
+    const lqi = lastHopLqi[lastHop] ?? linkquality;
+
+    if (lastHop === device.ieee_address) {
+        return { lqi, lqiKind: "direct" };
+    }
+
+    // the last hop can be missing from `devices` if it was removed since
+    return { lqi, lqiKind: "routed", lqiVia: devices.find((d) => d.ieee_address === lastHop)?.friendly_name ?? lastHop };
 };
 
 type ExposeValidateFn = (expose: BasicFeature | FeatureWithSubFeatures) => boolean;

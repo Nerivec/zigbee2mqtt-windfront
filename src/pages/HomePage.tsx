@@ -16,6 +16,7 @@ import { NavBarContent } from "../layout/NavBarContext.js";
 import { HOME_QUICK_FILTER_KEY, HOME_SHOW_ACTIVITY_KEY, HOME_SHOW_GROUP_SCENES_KEY, HOME_SHOW_OVERVIEW_KEY } from "../localStoreConsts.js";
 import { API_URLS, RECENT_ACTIVITY_FEED_LIMIT, useAppStore } from "../store.js";
 import type { Device, DeviceAvailability, DeviceState, Group, LastSeenConfig } from "../types.js";
+import { getLqi, type LqiInfo } from "../utils.js";
 
 export type HomePageDataCounters = {
     totalDevices: number;
@@ -31,7 +32,7 @@ export type HomePageDataCounters = {
     lowLqiDevices: number;
 };
 
-export type HomePageDeviceData = {
+export type HomePageDeviceData = LqiInfo & {
     sourceIdx: number;
     device: Device;
     deviceState: DeviceState;
@@ -60,6 +61,7 @@ export default function HomePage(): JSX.Element {
     const groups = useAppStore((state) => state.groups);
     const devices = useAppStore((state) => state.devices);
     const deviceStates = useAppStore((state) => state.deviceStates);
+    const lastHopLqi = useAppStore((state) => state.lastHopLqi);
     const availability = useAppStore((state) => state.availability);
     const bridgeInfo = useAppStore((state) => state.bridgeInfo);
     const columnCount = useColumnCount();
@@ -162,7 +164,9 @@ export default function HomePage(): JSX.Element {
                     disabledDevices += 1;
                 }
 
-                if (typeof deviceState.linkquality === "number" && deviceState.linkquality < 50) {
+                const lqiInfo = getLqi(device, deviceState, lastHopLqi[sourceIdx], devices[sourceIdx]);
+
+                if (typeof lqiInfo.lqi === "number" && lqiInfo.lqi < 50) {
                     lowLqiDevices += 1;
                 }
 
@@ -170,6 +174,8 @@ export default function HomePage(): JSX.Element {
                     sourceIdx,
                     device,
                     deviceState,
+                    // spread as primitives, an object prop would defeat the `memo` of DeviceTile
+                    ...lqiInfo,
                     deviceAvailability,
                     lastSeenConfig,
                     onClick: handleTileClick,
@@ -196,9 +202,7 @@ export default function HomePage(): JSX.Element {
                     break;
                 }
                 case QuickFilter.Lqi: {
-                    filteredDeviceData = deviceData.filter(
-                        (d) => typeof d.deviceState.linkquality === "number" && d.deviceState.linkquality < (quickFilter[1] as number),
-                    );
+                    filteredDeviceData = deviceData.filter((d) => typeof d.lqi === "number" && d.lqi < (quickFilter[1] as number));
                     break;
                 }
             }
@@ -223,7 +227,7 @@ export default function HomePage(): JSX.Element {
             deviceData,
             filteredDeviceData,
         };
-    }, [devices, deviceStates, bridgeInfo, availability, readyState, quickFilter, handleTileClick]);
+    }, [devices, deviceStates, lastHopLqi, bridgeInfo, availability, readyState, quickFilter, handleTileClick]);
 
     const groupScenesData = useMemo(() => {
         const elements: HomePageGroupWithScenesEntry[] = [];
