@@ -18,8 +18,8 @@ import { useTable } from "../hooks/useTable.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { OUI } from "../oui.js";
 import { API_NAMES, API_URLS, MULTI_INSTANCE, useAppStore } from "../store.js";
-import type { AvailabilityState, Device, DeviceState } from "../types.js";
-import { getLastSeenEpoch, getLqi, type LqiInfo, toHex } from "../utils.js";
+import type { AvailabilityState, Device, DeviceAvailability, DeviceState, LqiInfo } from "../types.js";
+import { getLastSeenEpoch, getLqi, toHex } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
 
 type DeviceTableData = LqiInfo & {
@@ -28,7 +28,7 @@ type DeviceTableData = LqiInfo & {
     state: DeviceState;
     availabilityState: AvailabilityState["state"];
     availabilityEnabledForDevice: boolean | undefined;
-    offline: boolean;
+    deviceAvailability: DeviceAvailability;
     batteryLow?: boolean;
     oui: string;
 };
@@ -70,6 +70,12 @@ export default function DevicesPage(): JSX.Element {
 
                     const availabilityState = availability[sourceIdx][device.friendly_name]?.state ?? "offline";
                     const availabilityEnabledForDevice = deviceAvailabilityConfig != null ? !!deviceAvailabilityConfig : undefined;
+                    let deviceAvailability: DeviceAvailability = "disabled";
+
+                    if (!device.disabled) {
+                        deviceAvailability =
+                            (availabilityEnabledForDevice ?? bridgeInfo[sourceIdx].config.availability.enabled) ? availabilityState : "disabled";
+                    }
 
                     renderDevices.push({
                         sourceIdx,
@@ -78,10 +84,7 @@ export default function DevicesPage(): JSX.Element {
                         ...getLqi(device, state, lastHopLqi[sourceIdx], devices[sourceIdx]),
                         availabilityState,
                         availabilityEnabledForDevice,
-                        offline:
-                            !device.disabled &&
-                            (availabilityEnabledForDevice ?? bridgeInfo[sourceIdx].config.availability.enabled) &&
-                            availabilityState === "offline",
+                        deviceAvailability,
                         batteryLow,
                         oui,
                     });
@@ -250,18 +253,18 @@ export default function DevicesPage(): JSX.Element {
                 accessorFn: ({ lqi }) => lqi,
                 cell: ({
                     row: {
-                        original: { lqi, lqiKind, lqiVia, offline },
+                        original: { lqi, lqiKind, lqiVia, deviceAvailability },
                     },
                 }) => (
                     <>
-                        <Lqi value={lqi} offline={offline} />
-                        {lqiKind && !offline && (
+                        <Lqi value={lqi} offline={deviceAvailability === "offline"} />
+                        {lqiKind && deviceAvailability !== "offline" && (
                             <div className="flex flex-row gap-1">
                                 <span
                                     className="badge badge-ghost badge-sm tooltip tooltip-bottom"
-                                    data-tip={lqiVia && t(($) => $.lqi_routed_info, { via: lqiVia })}
+                                    data-tip={lqiVia ? t(($) => $.lqi_routed_info, { via: lqiVia }) : ""}
                                 >
-                                    {t(($) => $[`lqi_${lqiKind}`])}
+                                    {t(($) => $[lqiKind])}
                                 </span>
                             </div>
                         )}

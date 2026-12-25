@@ -11,8 +11,8 @@ import { useColumnCount } from "../hooks/useColumnCount.js";
 import { useTable } from "../hooks/useTable.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { API_NAMES, API_URLS, useAppStore } from "../store.js";
-import type { Device, DeviceAvailability, DeviceState, FeatureWithAnySubFeatures, LastSeenConfig } from "../types.js";
-import { getLastSeenEpoch, getLqi, type LqiInfo, toHex } from "../utils.js";
+import type { Device, DeviceAvailability, DeviceState, FeatureWithAnySubFeatures, LastSeenConfig, LqiInfo } from "../types.js";
+import { getLastSeenEpoch, getLqi, toHex } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
 
 export interface DashboardTableData extends LqiInfo {

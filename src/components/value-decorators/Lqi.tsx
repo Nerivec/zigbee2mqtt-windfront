@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import type { LqiInfo } from "../../utils.js";
+import type { LqiInfo } from "../../types.js";
 import { getLinkQualityIcon } from "../features/index.js";
 import DisplayValue from "./DisplayValue.js";
 
@@ -18,7 +18,7 @@ const Lqi = memo(({ value, kind, offline }: LqiProps) => {
     const content = (
         <>
             <FontAwesomeIcon icon={icon} className={offline ? undefined : className} /> <DisplayValue value={value} name="linkquality" />
-            {kind && !offline && ` (${t(($) => $[`lqi_${kind}`])})`}
+            {kind && !offline && ` (${t(($) => $[kind])})`}
         </>
     );
 
