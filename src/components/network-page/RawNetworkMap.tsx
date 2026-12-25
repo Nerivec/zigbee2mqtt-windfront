@@ -151,15 +151,15 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     (link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.source.ieeeAddr === node.ieeeAddr,
                 );
                 parentFriendlyName = child ? map.nodes.find((n) => n.ieeeAddr === child!.target.ieeeAddr)?.friendlyName : undefined;
-
-                if (parentFriendlyName) {
-                    parentFriendlyName += ` - ${t(($) => $.children)}`;
-                }
             }
 
-            // a router is clustered with its own children, so that their lines stay inside the cluster
+            // a parent is clustered with its own children, so that their lines stay inside the cluster
             if (map.links.some((link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.target.ieeeAddr === node.ieeeAddr)) {
-                parentFriendlyName = `${node.friendlyName} - ${t(($) => $.children)}`;
+                parentFriendlyName = node.friendlyName;
+            }
+
+            if (parentFriendlyName) {
+                parentFriendlyName += ` - ${t(($) => $.children)}`;
             }
 
             computedNodes.push({
@@ -296,7 +296,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
 
     // reagraph resets dragged positions whenever this reference changes, keep it stable across renders
     const layoutOverrides = useMemo(
-        // a line to another cluster pulls like one inside a cluster, the default is too weak to spread the nodes of a cluster
+        // a line to another cluster pulls like one inside a cluster (reagraph defaults: 0.01 against 0.5)
         () => ({ nodeStrength: config.nodeStrength, linkDistance: config.linkDistance, linkStrengthInterCluster: 0.5 }),
         [config.nodeStrength, config.linkDistance],
     );
