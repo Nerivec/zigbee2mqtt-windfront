@@ -37,6 +37,8 @@ export interface RecentActivityFeedEntry {
 export interface AppState {
     devices: Record<number, Device[]>;
     deviceStates: Record<number, Record<string, Zigbee2MQTTAPI["{friendlyName}"]>>;
+    /** LQI of the link between each last hop and the coordinator, mapped by IEEE of the last hop */
+    lastHopLqi: Record<number, Record<string, number>>;
     /** each mapped by IEEE */
     deviceDashboardFeatures: Record<number, Record<string, FeatureWithAnySubFeatures[]>>;
     deviceScenesFeatures: Record<number, Record<string, FeatureWithAnySubFeatures[]>>;
@@ -135,6 +137,7 @@ export const MULTI_INSTANCE = API_URLS.length > 1;
 const makeInitialState = (): AppState => {
     const devices: AppState["devices"] = {};
     const deviceStates: AppState["deviceStates"] = {};
+    const lastHopLqi: AppState["lastHopLqi"] = {};
     const deviceDashboardFeatures: AppState["deviceDashboardFeatures"] = {};
     const deviceScenesFeatures: AppState["deviceScenesFeatures"] = {};
     const groups: AppState["groups"] = {};
@@ -165,6 +168,7 @@ const makeInitialState = (): AppState => {
     for (let idx = 0; idx < API_URLS.length; idx++) {
         devices[idx] = [];
         deviceStates[idx] = {};
+        lastHopLqi[idx] = {};
         deviceDashboardFeatures[idx] = {};
         deviceScenesFeatures[idx] = {};
         groups[idx] = [];
@@ -347,6 +351,7 @@ const makeInitialState = (): AppState => {
     return {
         devices,
         deviceStates,
+        lastHopLqi,
         deviceDashboardFeatures,
         deviceScenesFeatures,
         groups,
@@ -564,6 +569,7 @@ export const useAppStore = create<AppState & AppActions>((set, _get, store) => (
             }
 
             const newDeviceStates: AppState["deviceStates"][number] = { ...state.deviceStates[sourceIdx] };
+            const newLastHopLqi: AppState["lastHopLqi"][number] = { ...state.lastHopLqi[sourceIdx] };
             const activityUpdates = new Map<string, RecentActivityEntry>();
             const lastEntryIdx = new Map<string, number>();
             const feedEntries: RecentActivityFeedEntry[] = [];
@@ -580,6 +586,10 @@ export const useAppStore = create<AppState & AppActions>((set, _get, store) => (
 
                 const mergedPayload = { ...newDeviceStates[topic], ...payload };
                 newDeviceStates[topic] = mergedPayload;
+
+                if (typeof payload.last_hop === "string" && typeof payload.last_hop_linkquality === "number") {
+                    newLastHopLqi[payload.last_hop] = payload.last_hop_linkquality;
+                }
 
                 if (lastEntryIdx.get(topic) !== idx) {
                     continue;
@@ -608,11 +618,13 @@ export const useAppStore = create<AppState & AppActions>((set, _get, store) => (
             return recentActivity
                 ? {
                       deviceStates: { ...state.deviceStates, [sourceIdx]: newDeviceStates },
+                      lastHopLqi: { ...state.lastHopLqi, [sourceIdx]: newLastHopLqi },
                       recentActivity,
                       recentActivityFeed: prependRecentActivityFeedEntries(state.recentActivityFeed, feedEntries),
                   }
                 : {
                       deviceStates: { ...state.deviceStates, [sourceIdx]: newDeviceStates },
+                      lastHopLqi: { ...state.lastHopLqi, [sourceIdx]: newLastHopLqi },
                   };
         }),
     resetDeviceState: (sourceIdx, friendlyName) =>
@@ -961,6 +973,8 @@ const diffDeviceStatePayload = (prev: Zigbee2MQTTAPI["{friendlyName}"] | undefin
     const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
 
     keys.delete("last_seen"); // "duplication" in feed with dated activity string
+    keys.delete("last_hop");
+    keys.delete("last_hop_linkquality");
 
     for (const key of keys) {
         appendValueChangesForKey(key, prev[key], next[key], changes, 0);

@@ -11,11 +11,11 @@ import { useColumnCount } from "../hooks/useColumnCount.js";
 import { useTable } from "../hooks/useTable.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { API_NAMES, API_URLS, useAppStore } from "../store.js";
-import type { Device, DeviceAvailability, DeviceState, FeatureWithAnySubFeatures, LastSeenConfig } from "../types.js";
-import { getLastSeenEpoch, toHex } from "../utils.js";
+import type { Device, DeviceAvailability, DeviceState, FeatureWithAnySubFeatures, LastSeenConfig, LqiInfo } from "../types.js";
+import { getLastSeenEpoch, getLqi, toHex } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
 
-export interface DashboardTableData {
+export interface DashboardTableData extends LqiInfo {
     sourceIdx: number;
     device: Device;
     deviceState: DeviceState;
@@ -31,6 +31,7 @@ export interface DashboardTableData {
 export default function Dashboard() {
     const { t } = useTranslation(["common", "zigbee", "availability"]);
     const deviceStates = useAppStore((state) => state.deviceStates);
+    const lastHopLqi = useAppStore((state) => state.lastHopLqi);
     const availability = useAppStore((state) => state.availability);
     const deviceDashbordFeatures = useAppStore((state) => state.deviceDashboardFeatures);
     const bridgeInfo = useAppStore((state) => state.bridgeInfo);
@@ -128,6 +129,7 @@ export default function Dashboard() {
                     sourceIdx,
                     device,
                     deviceState,
+                    ...getLqi(device, deviceState, lastHopLqi[sourceIdx], devices[sourceIdx]),
                     deviceAvailability,
                     batteryLow,
                     features: dashboardFeatures,
@@ -140,7 +142,7 @@ export default function Dashboard() {
         }
 
         return elements;
-    }, [devices, deviceStates, deviceDashbordFeatures, bridgeInfo, availability, removeDevice]);
+    }, [devices, deviceStates, lastHopLqi, deviceDashbordFeatures, bridgeInfo, availability, removeDevice]);
 
     const columns = useMemo<ColumnDef<DashboardTableData, unknown>[]>(
         () => [
@@ -206,7 +208,7 @@ export default function Dashboard() {
             {
                 id: "lqi",
                 header: t(($) => $.lqi, { ns: "zigbee" }),
-                accessorFn: ({ deviceState }) => deviceState.linkquality,
+                accessorFn: ({ lqi }) => lqi,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",

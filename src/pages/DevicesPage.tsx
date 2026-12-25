@@ -18,16 +18,17 @@ import { useTable } from "../hooks/useTable.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { OUI } from "../oui.js";
 import { API_NAMES, API_URLS, MULTI_INSTANCE, useAppStore } from "../store.js";
-import type { AvailabilityState, Device, DeviceState } from "../types.js";
-import { getLastSeenEpoch, toHex } from "../utils.js";
+import type { AvailabilityState, Device, DeviceAvailability, DeviceState, LqiInfo } from "../types.js";
+import { getLastSeenEpoch, getLqi, toHex } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
 
-type DeviceTableData = {
+type DeviceTableData = LqiInfo & {
     sourceIdx: number;
     device: Device;
     state: DeviceState;
     availabilityState: AvailabilityState["state"];
     availabilityEnabledForDevice: boolean | undefined;
+    deviceAvailability: DeviceAvailability;
     batteryLow?: boolean;
     oui: string;
 };
@@ -35,6 +36,7 @@ type DeviceTableData = {
 export default function DevicesPage(): JSX.Element {
     const devices = useAppStore((state) => state.devices);
     const deviceStates = useAppStore((state) => state.deviceStates);
+    const lastHopLqi = useAppStore((state) => state.lastHopLqi);
     const bridgeInfo = useAppStore((state) => state.bridgeInfo);
     const availability = useAppStore((state) => state.availability);
     const { t } = useTranslation(["zigbee", "common", "availability"]);
@@ -66,12 +68,23 @@ export default function DevicesPage(): JSX.Element {
                         }
                     }
 
+                    const availabilityState = availability[sourceIdx][device.friendly_name]?.state ?? "offline";
+                    const availabilityEnabledForDevice = deviceAvailabilityConfig != null ? !!deviceAvailabilityConfig : undefined;
+                    let deviceAvailability: DeviceAvailability = "disabled";
+
+                    if (!device.disabled) {
+                        deviceAvailability =
+                            (availabilityEnabledForDevice ?? bridgeInfo[sourceIdx].config.availability.enabled) ? availabilityState : "disabled";
+                    }
+
                     renderDevices.push({
                         sourceIdx,
                         device,
                         state,
-                        availabilityState: availability[sourceIdx][device.friendly_name]?.state ?? "offline",
-                        availabilityEnabledForDevice: deviceAvailabilityConfig != null ? !!deviceAvailabilityConfig : undefined,
+                        ...getLqi(device, state, lastHopLqi[sourceIdx], devices[sourceIdx]),
+                        availabilityState,
+                        availabilityEnabledForDevice,
+                        deviceAvailability,
                         batteryLow,
                         oui,
                     });
@@ -80,7 +93,7 @@ export default function DevicesPage(): JSX.Element {
         }
 
         return renderDevices;
-    }, [devices, deviceStates, bridgeInfo, availability]);
+    }, [devices, deviceStates, lastHopLqi, bridgeInfo, availability]);
 
     const renameDevice = useCallback(async (sourceIdx: number, from: string, to: string, homeassistantRename: boolean): Promise<void> => {
         await sendMessage(sourceIdx, "bridge/request/device/rename", {
@@ -235,14 +248,28 @@ export default function DevicesPage(): JSX.Element {
             },
             {
                 id: "lqi",
-                size: 70,
+                size: 80,
                 header: t(($) => $.lqi),
-                accessorFn: ({ state }) => state.linkquality,
+                accessorFn: ({ lqi }) => lqi,
                 cell: ({
                     row: {
-                        original: { state },
+                        original: { lqi, lqiKind, lqiVia, deviceAvailability },
                     },
-                }) => <Lqi value={state.linkquality as number | undefined} />,
+                }) => (
+                    <>
+                        <Lqi value={lqi} offline={deviceAvailability === "offline"} />
+                        {lqiKind && deviceAvailability !== "offline" && (
+                            <div className="flex flex-row gap-1">
+                                <span
+                                    className="badge badge-ghost badge-sm tooltip tooltip-bottom"
+                                    data-tip={lqiVia ? t(($) => $.lqi_routed_info, { via: lqiVia }) : ""}
+                                >
+                                    {t(($) => $[lqiKind])}
+                                </span>
+                            </div>
+                        )}
+                    </>
+                ),
                 filterFn: "inNumberRange",
                 meta: { filterVariant: "range" },
             },
