@@ -16,13 +16,6 @@ type ContextMenuProps = {
 
 const ContextMenu = memo(({ data, onCollapse, isCollapsed, canCollapse, onClose }: ContextMenuProps) => {
     const { t } = useTranslation(["network", "zigbee", "common"]);
-    let parent: string | undefined;
-
-    if (data.parent) {
-        const i = data.parent.lastIndexOf(` - ${t(($) => $.children)}`);
-
-        parent = i > -1 ? data.parent.slice(0, i) : data.parent;
-    }
 
     return (
         <div className="card bg-base-100 card-border border-base-300 shadow-md">
@@ -33,9 +26,9 @@ const ContextMenu = memo(({ data, onCollapse, isCollapsed, canCollapse, onClose 
                 <span title={t(($) => $.network_address_hex, { ns: "zigbee" })} className="justify-self-end">
                     {toHex(data.networkAddress, 4)} | <span title={t(($) => $.network_address_dec, { ns: "zigbee" })}>{data.networkAddress}</span>
                 </span>
-                {parent && (
+                {data.parent && (
                     <span>
-                        {t(($) => $.parent)}: {parent}
+                        {t(($) => $.parent)}: {data.parent}
                     </span>
                 )}
                 {data.failed && data.failed.length > 0 && (

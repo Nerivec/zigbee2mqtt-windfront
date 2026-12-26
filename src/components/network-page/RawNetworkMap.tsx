@@ -19,7 +19,14 @@ import { NETWORK_MAP_CONFIG_KEY } from "../../localStoreConsts.js";
 import { useAppStore } from "../../store.js";
 import fontUrl from "./../../styles/NotoSans-Regular.ttf";
 import { getZ2MDeviceImage } from "../device/index.js";
-import { cssColorToRgba, EDGE_RELATIONSHIP_FILL_COLORS, type NetworkMapLink, NODE_TYPE_FILL_COLORS, ZigbeeRelationship } from "./index.js";
+import {
+    cssColorToRgba,
+    EDGE_RELATIONSHIP_FILL_COLORS,
+    type NetworkMapLink,
+    NODE_TYPE_FILL_COLORS,
+    resolveUplink,
+    ZigbeeRelationship,
+} from "./index.js";
 import ContextMenu from "./raw-map/ContextMenu.js";
 import Controls from "./raw-map/Controls.js";
 import Legend from "./raw-map/Legend.js";
@@ -53,19 +60,34 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
     const [showChildren, setShowChildren] = useState(true);
     const [showSiblings, setShowSiblings] = useState(true);
     const graphRef = useRef<GraphCanvasRef | null>(null);
+    const legendRef = useRef<HTMLDivElement | null>(null);
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [height, setHeight] = useState<number>();
 
     useEffect(() => {
         store2.set(NETWORK_MAP_CONFIG_KEY, config);
     }, [config]);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: specific trigger
     useEffect(() => {
-        if (graphRef.current) {
-            graphRef.current.resetControls();
-            graphRef.current.centerGraph();
-            graphRef.current.fitNodesInView();
+        // the map ends at the bottom of the window, wherever the content above puts its top
+        const onResize = () => {
+            if (containerRef.current) {
+                setHeight(window.innerHeight - containerRef.current.getBoundingClientRect().top - window.scrollY);
+            }
+        };
+        const observer = new ResizeObserver(onResize);
+
+        if (legendRef.current) {
+            observer.observe(legendRef.current);
         }
-    }, [config.layoutType]);
+
+        window.addEventListener("resize", onResize);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", onResize);
+        };
+    }, []);
 
     const theme: Theme = useMemo(() => {
         // re-used for perf
@@ -112,6 +134,9 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
         const computedNodes: GraphNode[] = [];
         const computedEdges: GraphEdge[] = [];
         const processedLinks: [NetworkMapLink, NetworkMapLink | undefined][] = [];
+        const uplinks = new Map<string, string>();
+        // not subscribed: new edges reset the layout, which would happen on every device message
+        const deviceStates = useAppStore.getState().deviceStates[sourceIdx];
 
         for (const node of map.nodes) {
             const device = devices.find((device) => device.ieee_address === node.ieeeAddr);
@@ -126,17 +151,21 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     (link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.source.ieeeAddr === node.ieeeAddr,
                 );
                 parentFriendlyName = child ? map.nodes.find((n) => n.ieeeAddr === child!.target.ieeeAddr)?.friendlyName : undefined;
-
-                if (parentFriendlyName) {
-                    parentFriendlyName += ` - ${t(($) => $.children)}`;
-                }
             }
+
+            // a parent is clustered with its own children, so that their lines stay inside the cluster
+            const clusterOwner = map.links.some(
+                (link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.target.ieeeAddr === node.ieeeAddr,
+            )
+                ? node.friendlyName
+                : parentFriendlyName;
 
             computedNodes.push({
                 id: node.ieeeAddr,
                 data: {
                     ...node,
                     parent: parentFriendlyName,
+                    cluster: clusterOwner && `${clusterOwner} - ${t(($) => $.children)}`,
                 },
                 label: node.friendlyName,
                 labelVisible: true,
@@ -146,6 +175,35 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                         ? device.definition.icon || (device.supported ? getZ2MDeviceImage(device)[0] : undefined)
                         : undefined,
             });
+
+            if (node.type === "Router") {
+                const uplink = resolveUplink(map, node.ieeeAddr, device && deviceStates[device.friendly_name]?.last_hop);
+
+                // two routers naming each other would form a loop, which the layouts cannot place
+                if (uplink && uplinks.get(uplink) !== node.ieeeAddr) {
+                    const link = map.links.find((link) => link.source.ieeeAddr === node.ieeeAddr && link.target.ieeeAddr === uplink);
+                    const oppositeLink = map.links.find((link) => link.source.ieeeAddr === uplink && link.target.ieeeAddr === node.ieeeAddr);
+                    const isParent =
+                        link?.relationship === ZigbeeRelationship.NeighborIsAChild ||
+                        oppositeLink?.relationship === ZigbeeRelationship.NeighborIsParent;
+
+                    uplinks.set(node.ieeeAddr, uplink);
+
+                    if (isParent ? showParents : showSiblings) {
+                        computedEdges.push({
+                            id: `${node.ieeeAddr}-${uplink}-uplink`,
+                            label: [link?.lqi, oppositeLink?.lqi].filter((lqi) => lqi !== undefined).join(" / "),
+                            labelVisible: true,
+                            source: uplink,
+                            target: node.ieeeAddr,
+                            arrowPlacement: "none",
+                            fill: EDGE_RELATIONSHIP_FILL_COLORS[
+                                isParent ? ZigbeeRelationship.NeighborIsParent : ZigbeeRelationship.NeighborIsASibling
+                            ],
+                        });
+                    }
+                }
+            }
         }
 
         const bestSiblings = new Map<string, NetworkMapLink>();
@@ -154,12 +212,19 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
             if (
                 (!showParents && link.relationship === ZigbeeRelationship.NeighborIsParent) ||
                 (!showChildren && link.relationship === ZigbeeRelationship.NeighborIsAChild) ||
-                (!showSiblings && link.relationship === ZigbeeRelationship.NeighborIsASibling)
+                (!showSiblings && link.relationship === ZigbeeRelationship.NeighborIsASibling) ||
+                uplinks.get(link.source.ieeeAddr) === link.target.ieeeAddr ||
+                uplinks.get(link.target.ieeeAddr) === link.source.ieeeAddr
             ) {
                 continue;
             }
 
             if (link.relationship === ZigbeeRelationship.NeighborIsASibling) {
+                // the coordinator has no uplink of its own, the router at the other end decides
+                if (uplinks.has(link.source.networkAddress === 0x0000 ? link.target.ieeeAddr : link.source.ieeeAddr)) {
+                    continue;
+                }
+
                 const bestSibling = bestSiblings.get(link.source.ieeeAddr);
 
                 // pick lowest depth, or highest LQI, de-dupe LQI by lowest depth
@@ -212,24 +277,36 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                 }
             }
 
+            const isChild = link.relationship === ZigbeeRelationship.NeighborIsAChild;
+            const fromTarget = isChild || (link.relationship === ZigbeeRelationship.NeighborIsASibling && link.target.networkAddress === 0x0000);
+            const target = (fromTarget ? link.source : link.target).ieeeAddr;
+            // only an end device is known to use the line to its parent, the uplink of a router has its own edge
+            const isInUse =
+                (isChild || link.relationship === ZigbeeRelationship.NeighborIsParent) &&
+                !map.nodes.some((node) => node.ieeeAddr === target && node.type === "Router");
+
             computedEdges.push({
                 id: `${link.source.ieeeAddr}-${link.target.ieeeAddr}-${link.relationship}`,
                 data: link,
                 label: oppositeLink ? `${link.lqi} / ${oppositeLink.lqi ?? "?"}` : `${link.lqi}`,
                 size: link.relationship === ZigbeeRelationship.NoneOfTheAbove ? 0.5 : 1,
+                dashed: !isInUse,
+                arrowPlacement: isInUse ? undefined : "none",
                 labelVisible: true,
-                source: link.source.ieeeAddr,
-                target: link.target.ieeeAddr,
+                // towards a child, away from the coordinator: the layouts place a node by its distance from the nodes without incoming lines
+                source: (fromTarget ? link.target : link.source).ieeeAddr,
+                target,
                 fill: EDGE_RELATIONSHIP_FILL_COLORS[link.relationship as keyof typeof EDGE_RELATIONSHIP_FILL_COLORS],
             });
         }
 
         return [computedNodes, computedEdges];
-    }, [map, showParents, showChildren, showSiblings, t, devices, config.showIcons]);
+    }, [sourceIdx, map, showParents, showChildren, showSiblings, t, devices, config.showIcons]);
 
     // reagraph resets dragged positions whenever this reference changes, keep it stable across renders
     const layoutOverrides = useMemo(
-        () => ({ nodeStrength: config.nodeStrength, linkDistance: config.linkDistance }),
+        // a line to another cluster pulls like one inside a cluster (reagraph defaults: 0.01 against 0.5)
+        () => ({ nodeStrength: config.nodeStrength, linkDistance: config.linkDistance, linkStrengthInterCluster: 0.5 }),
         [config.nodeStrength, config.linkDistance],
     );
 
@@ -245,8 +322,10 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
 
     return (
         <>
-            <Legend />
-            <div className="relative h-screen z-6">
+            <div ref={legendRef}>
+                <Legend />
+            </div>
+            <div ref={containerRef} className="relative h-screen min-h-96 z-6" style={{ height }}>
                 <Controls
                     graphRef={graphRef}
                     config={config}
@@ -260,11 +339,13 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     setShowSiblings={setShowSiblings}
                 />
                 <GraphCanvas
+                    // a new canvas fits the view to the nodes once they are laid out
+                    key={config.layoutType}
                     ref={graphRef}
                     theme={theme}
                     nodes={nodes}
                     edges={edges}
-                    clusterAttribute={config.layoutType.startsWith("forceDirected") ? "parent" : undefined}
+                    clusterAttribute={config.layoutType.startsWith("forceDirected") ? "cluster" : undefined}
                     selections={selections}
                     actives={actives}
                     onCanvasClick={onCanvasClick}
