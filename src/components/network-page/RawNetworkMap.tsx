@@ -177,7 +177,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                         : undefined,
             });
 
-            if (showSiblings && node.type === "Router") {
+            if (node.type === "Router") {
                 const deviceState = device ? deviceStates[device.friendly_name] : undefined;
                 const uplink = resolveUplink(map, node.ieeeAddr, deviceState?.last_hop);
 
@@ -185,19 +185,27 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                 if (uplink && uplinks.get(uplink) !== node.ieeeAddr) {
                     const link = map.links.find((link) => link.source.ieeeAddr === node.ieeeAddr && link.target.ieeeAddr === uplink);
                     const oppositeLink = map.links.find((link) => link.source.ieeeAddr === uplink && link.target.ieeeAddr === node.ieeeAddr);
+                    const isParent =
+                        link?.relationship === ZigbeeRelationship.NeighborIsAChild ||
+                        oppositeLink?.relationship === ZigbeeRelationship.NeighborIsParent;
 
                     uplinks.set(node.ieeeAddr, uplink);
-                    computedEdges.push({
-                        id: `${node.ieeeAddr}-${uplink}-uplink`,
-                        label: [link?.lqi, oppositeLink?.lqi].filter((lqi) => lqi !== undefined).join(" / "),
-                        size: 1,
-                        labelVisible: true,
-                        // the layouts place a node by its distance from the nodes without incoming lines
-                        source: uplink,
-                        target: node.ieeeAddr,
-                        arrowPlacement: "none",
-                        fill: EDGE_RELATIONSHIP_FILL_COLORS[ZigbeeRelationship.NeighborIsASibling],
-                    });
+
+                    if (isParent ? showParents : showSiblings) {
+                        computedEdges.push({
+                            id: `${node.ieeeAddr}-${uplink}-uplink`,
+                            label: [link?.lqi, oppositeLink?.lqi].filter((lqi) => lqi !== undefined).join(" / "),
+                            size: 1,
+                            labelVisible: true,
+                            // the layouts place a node by its distance from the nodes without incoming lines
+                            source: uplink,
+                            target: node.ieeeAddr,
+                            arrowPlacement: "none",
+                            fill: EDGE_RELATIONSHIP_FILL_COLORS[
+                                isParent ? ZigbeeRelationship.NeighborIsParent : ZigbeeRelationship.NeighborIsASibling
+                            ],
+                        });
+                    }
                 }
             }
         }
@@ -274,19 +282,26 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
             }
 
             const isSibling = link.relationship === ZigbeeRelationship.NeighborIsASibling;
-            const fromTarget = link.relationship === ZigbeeRelationship.NeighborIsAChild || (isSibling && link.target.networkAddress === 0x0000);
+            const isChild = link.relationship === ZigbeeRelationship.NeighborIsAChild;
+            const fromTarget = isChild || (isSibling && link.target.networkAddress === 0x0000);
+            const target = (fromTarget ? link.source : link.target).ieeeAddr;
+            // the uplink of a router has its own edge, any other parent of a router is not known to be in use
+            const isUnused =
+                isSibling ||
+                ((isChild || link.relationship === ZigbeeRelationship.NeighborIsParent) &&
+                    map.nodes.some((node) => node.ieeeAddr === target && node.type === "Router"));
 
             computedEdges.push({
                 id: `${link.source.ieeeAddr}-${link.target.ieeeAddr}-${link.relationship}`,
                 data: link,
                 label: oppositeLink ? `${link.lqi} / ${oppositeLink.lqi ?? "?"}` : `${link.lqi}`,
                 size: link.relationship === ZigbeeRelationship.NoneOfTheAbove ? 0.5 : 1,
-                dashed: isSibling,
-                arrowPlacement: isSibling ? "none" : undefined,
+                dashed: isUnused,
+                arrowPlacement: isUnused ? "none" : undefined,
                 labelVisible: true,
                 // towards a child, away from the coordinator: the layouts place a node by its distance from the nodes without incoming lines
                 source: (fromTarget ? link.target : link.source).ieeeAddr,
-                target: (fromTarget ? link.source : link.target).ieeeAddr,
+                target,
                 fill: EDGE_RELATIONSHIP_FILL_COLORS[link.relationship as keyof typeof EDGE_RELATIONSHIP_FILL_COLORS],
             });
         }
