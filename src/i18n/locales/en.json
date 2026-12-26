@@ -239,7 +239,7 @@
         "legend_edge_toggle": "Toggling relationship edges will change the layout. When disabling one or more, the actual layout of the network is no longer accurately represented.",
         "legend_node_fold": "Node context menu fold/expand button will affect the depending part of the network.",
         "legend_node_select": "Selecting a node will select the depending one-hop part of the network.",
-        "legend_node_siblings": "The color of a line shows the relationship reported by the devices. A solid line is a connection in use: an end device to its parent, or a router to the device its messages go through towards the coordinator. A dashed line is not known to be in use.",
+        "legend_node_siblings": "The color of a line shows the relationship reported by the devices. A solid line is a connection in use: an end device to its parent, or a router to the device its messages go through towards the coordinator. A dashed line is not known to be in use. An arrow points from a parent to its child.",
         "legend_node_size": "Nodes are sized by centrality.",
         "link_distance": "Link distance",
         "load": "Load",

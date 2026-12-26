@@ -154,19 +154,18 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
             }
 
             // a parent is clustered with its own children, so that their lines stay inside the cluster
-            if (map.links.some((link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.target.ieeeAddr === node.ieeeAddr)) {
-                parentFriendlyName = node.friendlyName;
-            }
-
-            if (parentFriendlyName) {
-                parentFriendlyName += ` - ${t(($) => $.children)}`;
-            }
+            const clusterOwner = map.links.some(
+                (link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.target.ieeeAddr === node.ieeeAddr,
+            )
+                ? node.friendlyName
+                : parentFriendlyName;
 
             computedNodes.push({
                 id: node.ieeeAddr,
                 data: {
                     ...node,
                     parent: parentFriendlyName,
+                    cluster: clusterOwner && `${clusterOwner} - ${t(($) => $.children)}`,
                 },
                 label: node.friendlyName,
                 labelVisible: true,
@@ -285,19 +284,18 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
             const isChild = link.relationship === ZigbeeRelationship.NeighborIsAChild;
             const fromTarget = isChild || (isSibling && link.target.networkAddress === 0x0000);
             const target = (fromTarget ? link.source : link.target).ieeeAddr;
-            // the uplink of a router has its own edge, any other parent of a router is not known to be in use
-            const isUnused =
-                isSibling ||
-                ((isChild || link.relationship === ZigbeeRelationship.NeighborIsParent) &&
-                    map.nodes.some((node) => node.ieeeAddr === target && node.type === "Router"));
+            // only an end device is known to use the line to its parent, the uplink of a router has its own edge
+            const isInUse =
+                (isChild || link.relationship === ZigbeeRelationship.NeighborIsParent) &&
+                !map.nodes.some((node) => node.ieeeAddr === target && node.type === "Router");
 
             computedEdges.push({
                 id: `${link.source.ieeeAddr}-${link.target.ieeeAddr}-${link.relationship}`,
                 data: link,
                 label: oppositeLink ? `${link.lqi} / ${oppositeLink.lqi ?? "?"}` : `${link.lqi}`,
                 size: link.relationship === ZigbeeRelationship.NoneOfTheAbove ? 0.5 : 1,
-                dashed: isUnused,
-                arrowPlacement: isUnused ? "none" : undefined,
+                dashed: !isInUse,
+                arrowPlacement: isInUse ? undefined : "none",
                 labelVisible: true,
                 // towards a child, away from the coordinator: the layouts place a node by its distance from the nodes without incoming lines
                 source: (fromTarget ? link.target : link.source).ieeeAddr,
@@ -351,7 +349,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     theme={theme}
                     nodes={nodes}
                     edges={edges}
-                    clusterAttribute={config.layoutType.startsWith("forceDirected") ? "parent" : undefined}
+                    clusterAttribute={config.layoutType.startsWith("forceDirected") ? "cluster" : undefined}
                     selections={selections}
                     actives={actives}
                     onCanvasClick={onCanvasClick}
