@@ -177,8 +177,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
             });
 
             if (node.type === "Router") {
-                const deviceState = device ? deviceStates[device.friendly_name] : undefined;
-                const uplink = resolveUplink(map, node.ieeeAddr, deviceState?.last_hop);
+                const uplink = resolveUplink(map, node.ieeeAddr, device && deviceStates[device.friendly_name]?.last_hop);
 
                 // two routers naming each other would form a loop, which the layouts cannot place
                 if (uplink && uplinks.get(uplink) !== node.ieeeAddr) {
@@ -194,9 +193,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                         computedEdges.push({
                             id: `${node.ieeeAddr}-${uplink}-uplink`,
                             label: [link?.lqi, oppositeLink?.lqi].filter((lqi) => lqi !== undefined).join(" / "),
-                            size: 1,
                             labelVisible: true,
-                            // the layouts place a node by its distance from the nodes without incoming lines
                             source: uplink,
                             target: node.ieeeAddr,
                             arrowPlacement: "none",
@@ -280,9 +277,8 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                 }
             }
 
-            const isSibling = link.relationship === ZigbeeRelationship.NeighborIsASibling;
             const isChild = link.relationship === ZigbeeRelationship.NeighborIsAChild;
-            const fromTarget = isChild || (isSibling && link.target.networkAddress === 0x0000);
+            const fromTarget = isChild || (link.relationship === ZigbeeRelationship.NeighborIsASibling && link.target.networkAddress === 0x0000);
             const target = (fromTarget ? link.source : link.target).ieeeAddr;
             // only an end device is known to use the line to its parent, the uplink of a router has its own edge
             const isInUse =
