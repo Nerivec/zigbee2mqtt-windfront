@@ -175,9 +175,7 @@ export type AnySubFeature = BasicFeature | WithAnySubFeatures<FeatureWithSubFeat
 export type Toast = { sourceIdx: number; duration?: number; topic: string; status: "ok" | "error"; error: string | undefined; transaction?: string };
 
 export type LqiInfo = {
-    lqi: number | undefined;
     lqiKind?: "direct" | "routed";
-    /** friendly name of the last hop if routed */
     lqiVia?: string;
 };
 

@@ -128,7 +128,7 @@ export default function Dashboard() {
                     sourceIdx,
                     device,
                     deviceState,
-                    ...getLqi(device, deviceState, deviceStates[sourceIdx], devices[sourceIdx]),
+                    ...getLqi(device, deviceState, devices[sourceIdx]),
                     deviceAvailability,
                     batteryLow,
                     features: dashboardFeatures,
@@ -207,7 +207,7 @@ export default function Dashboard() {
             {
                 id: "lqi",
                 header: t(($) => $.lqi, { ns: "zigbee" }),
-                accessorFn: ({ lqi }) => lqi,
+                accessorFn: ({ deviceState }) => deviceState.linkquality,
                 filterFn: "inNumberRange",
                 meta: {
                     filterVariant: "range",

@@ -12,7 +12,7 @@ import { RemoveDeviceModal } from "../modal/components/RemoveDeviceModal.js";
 import DashboardFeatureWrapper from "./DashboardFeatureWrapper.js";
 
 const DashboardItem = ({
-    original: { sourceIdx, device, deviceState, lqi, lqiKind, lqiVia, deviceAvailability, features, lastSeenConfig, removeDevice },
+    original: { sourceIdx, device, deviceState, lqiKind, lqiVia, deviceAvailability, features, lastSeenConfig, removeDevice },
 }: Row<DashboardTableData>) => {
     const { t } = useTranslation("zigbee");
 
@@ -37,7 +37,6 @@ const DashboardItem = ({
                 sourceIdx={sourceIdx}
                 device={device}
                 deviceState={deviceState}
-                lqi={lqi}
                 lqiKind={lqiKind}
                 lqiVia={lqiVia}
                 offline={deviceAvailability === "offline"}

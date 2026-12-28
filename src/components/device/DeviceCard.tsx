@@ -13,7 +13,7 @@ import PowerSource from "../value-decorators/PowerSource.js";
 import DeviceImage from "./DeviceImage.js";
 
 type Props = Omit<BaseWithSubFeaturesProps<FeatureWithAnySubFeatures>, "feature" | "deviceState"> &
-    Partial<LqiInfo> &
+    LqiInfo &
     PropsWithChildren<{
         sourceIdx: number;
         hideSourceDot?: boolean;
@@ -33,16 +33,15 @@ const DeviceCard = memo(
         device,
         endpoint,
         deviceState,
-        lqi = deviceState.linkquality as number | undefined,
         lqiKind,
         lqiVia,
-        offline = false,
+        offline,
         lastSeenConfig,
         features,
         featureWrapperClass,
         children,
     }: Props) => {
-        const { t } = useTranslation(["zigbee", "common", "availability"]);
+        const { t } = useTranslation(["zigbee", "common"]);
         const endpointName = endpoint != null ? device.endpoints[endpoint]?.name : undefined;
         const displayedFeatures = useMemo(() => {
             const elements: JSX.Element[] = [];
@@ -110,15 +109,9 @@ const DeviceCard = memo(
                 <div className="flex flex-row flex-wrap gap-1 mx-2 mb-2 justify-around items-center">
                     <span
                         className="badge badge-soft badge-ghost cursor-default tooltip"
-                        data-tip={
-                            offline
-                                ? t(($) => $.offline, { ns: "availability" })
-                                : lqiVia
-                                  ? t(($) => $.lqi_routed_info, { via: lqiVia })
-                                  : t(($) => $.lqi)
-                        }
+                        data-tip={lqiVia && !offline ? t(($) => $.lqi_routed_info, { via: lqiVia }) : t(($) => $.lqi)}
                     >
-                        <Lqi value={lqi} kind={lqiKind} offline={offline} />
+                        <Lqi value={deviceState.linkquality as number | undefined} kind={lqiKind} offline={offline} />
                     </span>
                     <span className="badge badge-soft badge-ghost cursor-default tooltip" data-tip={t(($) => $.power)}>
                         <PowerSource

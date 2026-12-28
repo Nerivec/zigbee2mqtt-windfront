@@ -133,28 +133,18 @@ export const getEndpoints = (entity?: Device | Group | null): Set<string | numbe
     return endpoints;
 };
 
-export const getLqi = (device: Device, state: DeviceState, deviceStates: Record<string, DeviceState>, devices: Device[]): LqiInfo => {
-    const lqi = state.linkquality as number | undefined;
+export const getLqi = (device: Device, state: DeviceState, devices: Device[]): LqiInfo => {
     const lastHop = state.last_hop as string | undefined;
 
     if (lastHop === undefined) {
-        return { lqi };
+        return {};
     }
 
     if (lastHop === device.ieee_address) {
-        return { lqi, lqiKind: "direct" };
+        return { lqiKind: "direct" };
     }
 
-    // the last hop can be missing from `devices` if it was removed since
-    const router = devices.find((d) => d.ieee_address === lastHop);
-    const routerState = router && deviceStates[router.friendly_name];
-
-    return {
-        // the LQI of the router is the one of its own link, if its own messages arrive directly
-        lqi: routerState?.last_hop === lastHop ? (routerState.linkquality as number | undefined) : lqi,
-        lqiKind: "routed",
-        lqiVia: router?.friendly_name ?? lastHop,
-    };
+    return { lqiKind: "routed", lqiVia: devices.find((d) => d.ieee_address === lastHop)?.friendly_name };
 };
 
 type ExposeValidateFn = (expose: BasicFeature | FeatureWithSubFeatures) => boolean;

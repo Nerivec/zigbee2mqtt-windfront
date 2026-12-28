@@ -10,8 +10,8 @@ import DeviceImage from "./DeviceImage.js";
 
 export interface DeviceTileProps extends HomePageDeviceData {}
 
-const DeviceTile = memo(({ sourceIdx, device, deviceState, lqi, lqiKind, lqiVia, deviceAvailability, lastSeenConfig, onClick }: DeviceTileProps) => {
-    const { t } = useTranslation(["zigbee", "availability"]);
+const DeviceTile = memo(({ sourceIdx, device, deviceState, lqiKind, lqiVia, deviceAvailability, lastSeenConfig, onClick }: DeviceTileProps) => {
+    const { t } = useTranslation("zigbee");
     const offline = deviceAvailability === "offline";
     const description = device.description ?? device.definition?.description;
 
@@ -52,15 +52,9 @@ const DeviceTile = memo(({ sourceIdx, device, deviceState, lqi, lqiKind, lqiVia,
             <div className="flex flex-row flex-wrap gap-1 mx-2 mb-2 justify-end items-center">
                 <span
                     className="badge badge-soft cursor-default tooltip"
-                    data-tip={
-                        offline
-                            ? t(($) => $.offline, { ns: "availability" })
-                            : lqiVia
-                              ? t(($) => $.lqi_routed_info, { via: lqiVia })
-                              : t(($) => $.lqi)
-                    }
+                    data-tip={lqiVia && !offline ? t(($) => $.lqi_routed_info, { via: lqiVia }) : t(($) => $.lqi)}
                 >
-                    <Lqi value={lqi} kind={lqiKind} offline={offline} />
+                    <Lqi value={deviceState.linkquality as number | undefined} kind={lqiKind} offline={offline} />
                 </span>
                 <span className="badge badge-soft cursor-default tooltip" data-tip={t(($) => $.power)}>
                     <PowerSource

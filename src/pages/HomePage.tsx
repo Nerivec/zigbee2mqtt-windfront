@@ -163,9 +163,7 @@ export default function HomePage(): JSX.Element {
                     disabledDevices += 1;
                 }
 
-                const lqiInfo = getLqi(device, deviceState, deviceStates[sourceIdx], devices[sourceIdx]);
-
-                if (typeof lqiInfo.lqi === "number" && lqiInfo.lqi < 50) {
+                if (typeof deviceState.linkquality === "number" && deviceState.linkquality < 50) {
                     lowLqiDevices += 1;
                 }
 
@@ -173,8 +171,7 @@ export default function HomePage(): JSX.Element {
                     sourceIdx,
                     device,
                     deviceState,
-                    // spread as primitives, an object prop would defeat the `memo` of DeviceTile
-                    ...lqiInfo,
+                    ...getLqi(device, deviceState, devices[sourceIdx]),
                     deviceAvailability,
                     lastSeenConfig,
                     onClick: handleTileClick,
@@ -201,7 +198,9 @@ export default function HomePage(): JSX.Element {
                     break;
                 }
                 case QuickFilter.Lqi: {
-                    filteredDeviceData = deviceData.filter((d) => typeof d.lqi === "number" && d.lqi < (quickFilter[1] as number));
+                    filteredDeviceData = deviceData.filter(
+                        (d) => typeof d.deviceState.linkquality === "number" && d.deviceState.linkquality < (quickFilter[1] as number),
+                    );
                     break;
                 }
             }
