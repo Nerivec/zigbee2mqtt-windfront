@@ -36,7 +36,6 @@ type DeviceTableData = LqiInfo & {
 export default function DevicesPage(): JSX.Element {
     const devices = useAppStore((state) => state.devices);
     const deviceStates = useAppStore((state) => state.deviceStates);
-    const lastHopLqi = useAppStore((state) => state.lastHopLqi);
     const bridgeInfo = useAppStore((state) => state.bridgeInfo);
     const availability = useAppStore((state) => state.availability);
     const { t } = useTranslation(["zigbee", "common", "availability"]);
@@ -81,7 +80,7 @@ export default function DevicesPage(): JSX.Element {
                         sourceIdx,
                         device,
                         state,
-                        ...getLqi(device, state, lastHopLqi[sourceIdx], devices[sourceIdx]),
+                        ...getLqi(device, state, deviceStates[sourceIdx], devices[sourceIdx]),
                         availabilityState,
                         availabilityEnabledForDevice,
                         deviceAvailability,
@@ -93,7 +92,7 @@ export default function DevicesPage(): JSX.Element {
         }
 
         return renderDevices;
-    }, [devices, deviceStates, lastHopLqi, bridgeInfo, availability]);
+    }, [devices, deviceStates, bridgeInfo, availability]);
 
     const renameDevice = useCallback(async (sourceIdx: number, from: string, to: string, homeassistantRename: boolean): Promise<void> => {
         await sendMessage(sourceIdx, "bridge/request/device/rename", {

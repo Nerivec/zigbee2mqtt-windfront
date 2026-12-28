@@ -61,7 +61,6 @@ export default function HomePage(): JSX.Element {
     const groups = useAppStore((state) => state.groups);
     const devices = useAppStore((state) => state.devices);
     const deviceStates = useAppStore((state) => state.deviceStates);
-    const lastHopLqi = useAppStore((state) => state.lastHopLqi);
     const availability = useAppStore((state) => state.availability);
     const bridgeInfo = useAppStore((state) => state.bridgeInfo);
     const columnCount = useColumnCount();
@@ -164,7 +163,7 @@ export default function HomePage(): JSX.Element {
                     disabledDevices += 1;
                 }
 
-                const lqiInfo = getLqi(device, deviceState, lastHopLqi[sourceIdx], devices[sourceIdx]);
+                const lqiInfo = getLqi(device, deviceState, deviceStates[sourceIdx], devices[sourceIdx]);
 
                 if (typeof lqiInfo.lqi === "number" && lqiInfo.lqi < 50) {
                     lowLqiDevices += 1;
@@ -227,7 +226,7 @@ export default function HomePage(): JSX.Element {
             deviceData,
             filteredDeviceData,
         };
-    }, [devices, deviceStates, lastHopLqi, bridgeInfo, availability, readyState, quickFilter, handleTileClick]);
+    }, [devices, deviceStates, bridgeInfo, availability, readyState, quickFilter, handleTileClick]);
 
     const groupScenesData = useMemo(() => {
         const elements: HomePageGroupWithScenesEntry[] = [];

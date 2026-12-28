@@ -45,19 +45,18 @@ describe("downloadAsZip", () => {
 describe("getLqi", () => {
     const SENSOR = { ieee_address: "0x01", friendly_name: "sensor" } as Device;
     const PLUG = { ieee_address: "0x02", friendly_name: "plug" } as Device;
-    const LAST_HOP_LQI = { "0x01": 61, "0x02": 55 };
+    const STATES = { plug: { linkquality: 55, last_hop: "0x02" } };
 
     it("returns the plain linkquality if the last hop is unknown", () => {
-        expect(getLqi(SENSOR, { linkquality: 72 }, LAST_HOP_LQI, [SENSOR, PLUG])).toStrictEqual({ lqi: 72 });
-        expect(getLqi(SENSOR, { linkquality: 72, last_hop: null }, LAST_HOP_LQI, [SENSOR, PLUG])).toStrictEqual({ lqi: 72 });
+        expect(getLqi(SENSOR, { linkquality: 72 }, STATES, [SENSOR, PLUG])).toStrictEqual({ lqi: 72 });
     });
 
     it("returns the own link if direct", () => {
-        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x01" }, LAST_HOP_LQI, [SENSOR, PLUG])).toStrictEqual({ lqi: 61, lqiKind: "direct" });
+        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x01" }, STATES, [SENSOR, PLUG])).toStrictEqual({ lqi: 72, lqiKind: "direct" });
     });
 
     it("returns the link of the last hop if routed", () => {
-        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x02" }, LAST_HOP_LQI, [SENSOR, PLUG])).toStrictEqual({
+        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x02" }, STATES, [SENSOR, PLUG])).toStrictEqual({
             lqi: 55,
             lqiKind: "routed",
             lqiVia: "plug",
@@ -65,7 +64,9 @@ describe("getLqi", () => {
     });
 
     it("falls back to linkquality and IEEE address", () => {
-        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x01" }, {}, [SENSOR, PLUG]).lqi).toStrictEqual(72);
-        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x02" }, LAST_HOP_LQI, [SENSOR]).lqiVia).toStrictEqual("0x02");
+        expect(
+            getLqi(SENSOR, { linkquality: 72, last_hop: "0x02" }, { plug: { linkquality: 55, last_hop: "0x03" } }, [SENSOR, PLUG]).lqi,
+        ).toStrictEqual(72);
+        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x02" }, STATES, [SENSOR])).toStrictEqual({ lqi: 72, lqiKind: "routed", lqiVia: "0x02" });
     });
 });

@@ -31,7 +31,6 @@ export interface DashboardTableData extends LqiInfo {
 export default function Dashboard() {
     const { t } = useTranslation(["common", "zigbee", "availability"]);
     const deviceStates = useAppStore((state) => state.deviceStates);
-    const lastHopLqi = useAppStore((state) => state.lastHopLqi);
     const availability = useAppStore((state) => state.availability);
     const deviceDashbordFeatures = useAppStore((state) => state.deviceDashboardFeatures);
     const bridgeInfo = useAppStore((state) => state.bridgeInfo);
@@ -129,7 +128,7 @@ export default function Dashboard() {
                     sourceIdx,
                     device,
                     deviceState,
-                    ...getLqi(device, deviceState, lastHopLqi[sourceIdx], devices[sourceIdx]),
+                    ...getLqi(device, deviceState, deviceStates[sourceIdx], devices[sourceIdx]),
                     deviceAvailability,
                     batteryLow,
                     features: dashboardFeatures,
@@ -142,7 +141,7 @@ export default function Dashboard() {
         }
 
         return elements;
-    }, [devices, deviceStates, lastHopLqi, deviceDashbordFeatures, bridgeInfo, availability, removeDevice]);
+    }, [devices, deviceStates, deviceDashbordFeatures, bridgeInfo, availability, removeDevice]);
 
     const columns = useMemo<ColumnDef<DashboardTableData, unknown>[]>(
         () => [
