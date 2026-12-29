@@ -53,10 +53,16 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
     const [showChildren, setShowChildren] = useState(true);
     const [showSiblings, setShowSiblings] = useState(true);
     const graphRef = useRef<GraphCanvasRef | null>(null);
+    const containerRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         store2.set(NETWORK_MAP_CONFIG_KEY, config);
     }, [config]);
+
+    useEffect(() => {
+        // the map is one window high and starts below the form and the legend
+        containerRef.current?.scrollIntoView();
+    }, []);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: specific trigger
     useEffect(() => {
@@ -250,7 +256,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
     return (
         <>
             <Legend />
-            <div className="relative h-screen z-6">
+            <div ref={containerRef} className="relative h-screen z-6">
                 <Controls
                     graphRef={graphRef}
                     config={config}
