@@ -24,18 +24,7 @@ import type { Device } from "../types.js";
 import { getValidSourceIdx } from "../utils.js";
 
 export type TabName =
-    | "info"
-    | "bind"
-    | "state"
-    | "exposes"
-    | "clusters"
-    | "reporting"
-    | "settings"
-    | "settings-specific"
-    | "dev-console"
-    | "groups"
-    | "scene"
-    | "docs";
+    "info" | "bind" | "state" | "exposes" | "clusters" | "reporting" | "settings" | "settings-specific" | "dev-console" | "groups" | "scene" | "docs";
 
 type DevicePageUrlParams = {
     sourceIdx: `${number}`;

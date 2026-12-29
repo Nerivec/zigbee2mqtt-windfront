@@ -1,4 +1,4 @@
-import type { Props as ReactSelectProps } from "react-select";
+import type { ClassNamesConfig } from "react-select";
 
 export const AVAILABILITY_FEATURE_TOPIC_ENDING = "/availability";
 
@@ -87,7 +87,7 @@ export enum InterviewState {
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: dynamic
-export const REACT_SELECT_DEFAULT_CLASSNAMES: ReactSelectProps<any>["classNames"] = {
+export const REACT_SELECT_DEFAULT_CLASSNAMES: ClassNamesConfig<any, any> = {
     clearIndicator: () => "text-base-content/70 hover:text-error cursor-pointer",
     container: () => "w-full !max-w-full",
     control: ({ isDisabled }) => `w-full input input-bordered !h-auto ${isDisabled ? "pointer-events-none opacity-50" : ""}`,
