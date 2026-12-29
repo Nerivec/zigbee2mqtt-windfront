@@ -126,17 +126,21 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     (link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.source.ieeeAddr === node.ieeeAddr,
                 );
                 parentFriendlyName = child ? map.nodes.find((n) => n.ieeeAddr === child!.target.ieeeAddr)?.friendlyName : undefined;
-
-                if (parentFriendlyName) {
-                    parentFriendlyName += ` - ${t(($) => $.children)}`;
-                }
             }
+
+            // a parent is clustered with its own children, so that their lines stay inside the cluster
+            const clusterOwner = map.links.some(
+                (link) => link.relationship === ZigbeeRelationship.NeighborIsAChild && link.target.ieeeAddr === node.ieeeAddr,
+            )
+                ? node.friendlyName
+                : parentFriendlyName;
 
             computedNodes.push({
                 id: node.ieeeAddr,
                 data: {
                     ...node,
                     parent: parentFriendlyName,
+                    cluster: clusterOwner && `${clusterOwner} - ${t(($) => $.children)}`,
                 },
                 label: node.friendlyName,
                 labelVisible: true,
@@ -264,7 +268,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     theme={theme}
                     nodes={nodes}
                     edges={edges}
-                    clusterAttribute={config.layoutType.startsWith("forceDirected") ? "parent" : undefined}
+                    clusterAttribute={config.layoutType.startsWith("forceDirected") ? "cluster" : undefined}
                     selections={selections}
                     actives={actives}
                     onCanvasClick={onCanvasClick}
