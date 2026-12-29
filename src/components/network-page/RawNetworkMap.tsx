@@ -68,8 +68,6 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
     useEffect(() => {
         if (graphRef.current) {
             graphRef.current.resetControls();
-            graphRef.current.centerGraph();
-            graphRef.current.fitNodesInView();
         }
     }, [config.layoutType]);
 
@@ -280,6 +278,7 @@ const RawNetworkMap = memo(({ sourceIdx, map }: RawNetworkMapProps) => {
                     onCanvasClick={onCanvasClick}
                     onNodeClick={onNodeClick}
                     layoutType={config.layoutType}
+                    fitOnLayoutChange
                     layoutOverrides={layoutOverrides}
                     sizingType="centrality"
                     labelType={config.labelType}
