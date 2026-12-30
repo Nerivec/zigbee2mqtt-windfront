@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Објави ја очекуваната состојба на членовите на групата по поставување (set)",
         "definitions-group-qos": "QoS ниво за MQTT пораките на оваа група",
         "definitions-group-retain": "Задржи ги (retain) MQTT пораките на оваа група",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "Овозможува автентикација, стандардно е оневозможено",
         "frontend-base_url": "Основен URL за корисничкиот интерфејс. Ако е хостиран под потпатека, на пр. 'http://localhost:8080/z2m', поставете го ова на '/z2m'",
         "frontend-disable_ui_serving": "Ако е true, корисничкиот интерфејс (UI) не се опслужува, само WebSocket е одржуван од Zigbee2MQTT (потребно е самите да опслужувате самостоен UI по потреба).",

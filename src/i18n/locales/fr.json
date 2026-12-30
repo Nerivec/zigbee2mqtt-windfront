@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Publish the expected state of group members after set",
         "definitions-group-qos": "Level QoS pour messages MQTT de ce groupe",
         "definitions-group-retain": "Retain MQTT messages of this group",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "Active l'authentification, désactivée par défaut",
         "frontend-base_url": "URL de base de l'interface. Si elle est hébergée sous un sous-chemin (ex. '/z2m'), définissez-le ici.",
         "frontend-disable_ui_serving": "Si vrai, l'interface n'est pas servie, seul le WebSocket est maintenu par Zigbee2MQTT (vous devez servir vous-même une interface autonome selon vos besoins).",

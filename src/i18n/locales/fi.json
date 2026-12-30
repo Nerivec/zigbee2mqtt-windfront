@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Publish the expected state of group members after set",
         "definitions-group-qos": "Ryhmän QoS",
         "definitions-group-retain": "Retain MQTT messages of this group",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "Ota todennus käyttöön",
         "frontend-base_url": "Frontend Base URL",
         "frontend-disable_ui_serving": "True = vain WebSocket",

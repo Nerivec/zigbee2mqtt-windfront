@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Den erwarteten Zustand der Gruppenmitglieder nach dem Set veröffentlichen",
         "definitions-group-qos": "QoS-Level für MQTT-Nachrichten dieser Gruppe",
         "definitions-group-retain": "MQTT Nachrichten dieser Gruppe behalten",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "Aktiviert Authentifizierung (standardmäßig aus)",
         "frontend-base_url": "Basis-URL für das Frontend (z.B. '/z2m')",
         "frontend-disable_ui_serving": "Wenn true, wird nur WebSocket bereitgestellt, nicht die UI.",

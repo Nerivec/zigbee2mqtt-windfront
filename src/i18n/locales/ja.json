@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Publish the expected state of group members after set",
         "definitions-group-qos": "このグループの MQTT メッセージの QoS レベル",
         "definitions-group-retain": "Retain MQTT messages of this group",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "認証を有効化",
         "frontend-base_url": "フロントエンドベース URL",
         "frontend-disable_ui_serving": "true で UI を提供せず WebSocket のみ",

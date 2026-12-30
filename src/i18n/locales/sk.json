@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Zverejniť očakávaný stav členov skupiny po nastavení",
         "definitions-group-qos": "Úroveň QoS pre MQTT správy tejto skupiny",
         "definitions-group-retain": "Uchovávať MQTT správy tejto skupiny",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "Povolí autentifikáciu, predvolene zakázané",
         "frontend-base_url": "Základná URL adresa pre používateľské rozhranie. Ak je umiestnený v podadresári, napr. 'http://localhost:8080/z2m', nastavte toto na '/z2m'",
         "frontend-disable_ui_serving": "Ak je to pravda, používateľské rozhranie nie je poskytované, Zigbee2MQTT udržiava iba WebSocket (podľa potreby musíte sami poskytovať samostatné používateľské rozhranie).",

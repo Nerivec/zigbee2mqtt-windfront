@@ -40,6 +40,6 @@ jobs:
               run: |
                   git config --global user.name 'github-actions[bot]'
                   git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-                  git add ./src/i18n/locales/en.json
+                  git add ./src/i18n/locales/*
                   git commit -m "fix: update i18n EN translations" || echo 'Nothing to commit'
                   git push

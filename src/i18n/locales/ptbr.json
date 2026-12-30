@@ -415,6 +415,7 @@
         "definitions-group-optimistic": "Publicar o estado esperado dos membros do grupo após o set",
         "definitions-group-qos": "QoS do grupo",
         "definitions-group-retain": "Reter mensagens MQTT deste grupo",
+        "definitions-group-transition": "Default transition time (in seconds) for lights in this group. Ignored for members that don't support transitions. A transition given in the command overrides it.",
         "frontend-auth_token": "Ativar autenticação",
         "frontend-base_url": "URL base frontend",
         "frontend-disable_ui_serving": "Se true não serve UI, só WebSocket",
