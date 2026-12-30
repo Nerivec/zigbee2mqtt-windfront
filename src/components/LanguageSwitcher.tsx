@@ -24,6 +24,8 @@ const LOCALES_NAMES_MAP: Record<string, string> = {
     ptbr: "Brazilian Portuguese",
     ru: "Русский",
     sk: "Slovenčina",
+    sr: "Српски",
+    "sr-Latn": "Srpski",
     sv: "Svenska",
     tr: "Türkçe",
     ua: "Українська",
