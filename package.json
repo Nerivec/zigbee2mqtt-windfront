@@ -1,6 +1,6 @@
 {
     "name": "zigbee2mqtt-windfront",
-    "version": "2.15.7",
+    "version": "2.16.0",
     "license": "GPL-3.0-or-later",
     "type": "module",
     "main": "./index.js",
@@ -58,7 +58,7 @@
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "@types/ws": "^8.18.2",
-        "@virtuoso.dev/masonry": "^1.4.4",
+        "@virtuoso.dev/masonry": "^1.4.5",
         "@vitejs/plugin-react": "^5.2.0",
         "@vitest/coverage-v8": "^4.1.11",
         "daisyui": "^5.8.3",
