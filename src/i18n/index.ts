@@ -21,6 +21,7 @@ import timePl from "timeago.js/lib/lang/pl";
 import timePtBr from "timeago.js/lib/lang/pt_BR";
 import timeRu from "timeago.js/lib/lang/ru";
 // import timeSk from "timeago.js/lib/lang/sk";
+import timeSr from "timeago.js/lib/lang/sr";
 import timeSv from "timeago.js/lib/lang/sv";
 import timeTr from "timeago.js/lib/lang/tr";
 import timeUa from "timeago.js/lib/lang/uk";
@@ -48,6 +49,8 @@ import plTranslations from "./locales/pl.json" with { type: "json" };
 import ptbrTranslations from "./locales/ptbr.json" with { type: "json" };
 import ruTranslations from "./locales/ru.json" with { type: "json" };
 import skTranslations from "./locales/sk.json" with { type: "json" };
+import srTranslations from "./locales/sr.json" with { type: "json" };
+import srLatnTranslations from "./locales/sr-Latn.json" with { type: "json" };
 import svTranslations from "./locales/sv.json" with { type: "json" };
 import trTranslations from "./locales/tr.json" with { type: "json" };
 import uaTranslations from "./locales/ua.json" with { type: "json" };
@@ -170,6 +173,8 @@ register("pl", timePl);
 register("ptbr", timePtBr);
 register("ru", timeRu);
 register("sk", timeSk);
+register("sr", timeSr);
+register("sr-Latn", timeSr);
 register("sv", timeSv);
 register("tr", timeTr);
 register("ua", timeUa);
@@ -199,6 +204,8 @@ const resources: Resource = {
     ptbr: ptbrTranslations as ResourceLanguage,
     ru: ruTranslations as ResourceLanguage,
     sk: skTranslations as ResourceLanguage,
+    sr: srTranslations as ResourceLanguage,
+    "sr-Latn": srLatnTranslations as ResourceLanguage,
     sv: svTranslations as ResourceLanguage,
     tr: trTranslations as ResourceLanguage,
     ua: uaTranslations as ResourceLanguage,
