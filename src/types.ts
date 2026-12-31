@@ -174,6 +174,11 @@ export type AnySubFeature = BasicFeature | WithAnySubFeatures<FeatureWithSubFeat
 
 export type Toast = { sourceIdx: number; duration?: number; topic: string; status: "ok" | "error"; error: string | undefined; transaction?: string };
 
+export type LqiInfo = {
+    lqiKind?: "direct" | "routed";
+    lqiVia?: string;
+};
+
 export type RGBColor = {
     r: number;
     g: number;

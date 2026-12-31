@@ -1,6 +1,16 @@
 import { saveAs } from "file-saver";
 import { API_URLS } from "./store.js";
-import type { AnySubFeature, BasicFeature, Device, FeatureWithAnySubFeatures, FeatureWithSubFeatures, Group, LastSeenConfig } from "./types.js";
+import type {
+    AnySubFeature,
+    BasicFeature,
+    Device,
+    DeviceState,
+    FeatureWithAnySubFeatures,
+    FeatureWithSubFeatures,
+    Group,
+    LastSeenConfig,
+    LqiInfo,
+} from "./types.js";
 
 // #region Compute
 
@@ -121,6 +131,20 @@ export const getEndpoints = (entity?: Device | Group | null): Set<string | numbe
     }
 
     return endpoints;
+};
+
+export const getLqi = (device: Device, state: DeviceState, devices: Device[]): LqiInfo => {
+    const lastHop = state.last_hop as string | undefined;
+
+    if (lastHop === undefined) {
+        return {};
+    }
+
+    if (lastHop === device.ieee_address) {
+        return { lqiKind: "direct" };
+    }
+
+    return { lqiKind: "routed", lqiVia: devices.find((d) => d.ieee_address === lastHop)?.friendly_name };
 };
 
 type ExposeValidateFn = (expose: BasicFeature | FeatureWithSubFeatures) => boolean;

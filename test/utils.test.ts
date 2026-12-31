@@ -1,6 +1,7 @@
 import { unzipSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { downloadAsZip } from "../src/utils.js";
+import type { Device } from "../src/types.js";
+import { downloadAsZip, getLqi } from "../src/utils.js";
 
 const saveAs = vi.hoisted(() => vi.fn<(blob: Blob, filename: string) => void>());
 
@@ -38,5 +39,22 @@ describe("downloadAsZip", () => {
         const [blob] = saveAs.mock.calls[0];
 
         expect(blob.size).toBeLessThan(JSON.stringify(data, null, 4).length);
+    });
+});
+
+describe("getLqi", () => {
+    const SENSOR = { ieee_address: "0x01", friendly_name: "sensor" } as Device;
+    const PLUG = { ieee_address: "0x02", friendly_name: "plug" } as Device;
+
+    it("returns nothing if the last hop is unknown", () => {
+        expect(getLqi(SENSOR, { linkquality: 72 }, [SENSOR, PLUG])).toStrictEqual({});
+    });
+
+    it("is direct if the device is its own last hop", () => {
+        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x01" }, [SENSOR, PLUG])).toStrictEqual({ lqiKind: "direct" });
+    });
+
+    it("is routed via the last hop", () => {
+        expect(getLqi(SENSOR, { linkquality: 72, last_hop: "0x02" }, [SENSOR, PLUG])).toStrictEqual({ lqiKind: "routed", lqiVia: "plug" });
     });
 });

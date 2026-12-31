@@ -961,6 +961,7 @@ const diffDeviceStatePayload = (prev: Zigbee2MQTTAPI["{friendlyName}"] | undefin
     const keys = new Set([...Object.keys(prev), ...Object.keys(next)]);
 
     keys.delete("last_seen"); // "duplication" in feed with dated activity string
+    keys.delete("last_hop");
 
     for (const key of keys) {
         appendValueChangesForKey(key, prev[key], next[key], changes, 0);

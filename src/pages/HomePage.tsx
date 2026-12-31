@@ -15,7 +15,8 @@ import { useColumnCount } from "../hooks/useColumnCount.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { HOME_QUICK_FILTER_KEY, HOME_SHOW_ACTIVITY_KEY, HOME_SHOW_GROUP_SCENES_KEY, HOME_SHOW_OVERVIEW_KEY } from "../localStoreConsts.js";
 import { API_URLS, RECENT_ACTIVITY_FEED_LIMIT, useAppStore } from "../store.js";
-import type { Device, DeviceAvailability, DeviceState, Group, LastSeenConfig } from "../types.js";
+import type { Device, DeviceAvailability, DeviceState, Group, LastSeenConfig, LqiInfo } from "../types.js";
+import { getLqi } from "../utils.js";
 
 export type HomePageDataCounters = {
     totalDevices: number;
@@ -31,7 +32,7 @@ export type HomePageDataCounters = {
     lowLqiDevices: number;
 };
 
-export type HomePageDeviceData = {
+export type HomePageDeviceData = LqiInfo & {
     sourceIdx: number;
     device: Device;
     deviceState: DeviceState;
@@ -170,6 +171,7 @@ export default function HomePage(): JSX.Element {
                     sourceIdx,
                     device,
                     deviceState,
+                    ...getLqi(device, deviceState, devices[sourceIdx]),
                     deviceAvailability,
                     lastSeenConfig,
                     onClick: handleTileClick,

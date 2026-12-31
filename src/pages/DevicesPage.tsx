@@ -18,11 +18,11 @@ import { useTable } from "../hooks/useTable.js";
 import { NavBarContent } from "../layout/NavBarContext.js";
 import { OUI } from "../oui.js";
 import { API_NAMES, API_URLS, MULTI_INSTANCE, useAppStore } from "../store.js";
-import type { AvailabilityState, Device, DeviceState } from "../types.js";
-import { getLastSeenEpoch, toHex } from "../utils.js";
+import type { AvailabilityState, Device, DeviceState, LqiInfo } from "../types.js";
+import { getLastSeenEpoch, getLqi, toHex } from "../utils.js";
 import { sendMessage } from "../websocket/WebSocketManager.js";
 
-type DeviceTableData = {
+type DeviceTableData = LqiInfo & {
     sourceIdx: number;
     device: Device;
     state: DeviceState;
@@ -70,6 +70,7 @@ export default function DevicesPage(): JSX.Element {
                         sourceIdx,
                         device,
                         state,
+                        ...getLqi(device, state, devices[sourceIdx]),
                         availabilityState: availability[sourceIdx][device.friendly_name]?.state ?? "offline",
                         availabilityEnabledForDevice: deviceAvailabilityConfig != null ? !!deviceAvailabilityConfig : undefined,
                         batteryLow,
@@ -240,9 +241,30 @@ export default function DevicesPage(): JSX.Element {
                 accessorFn: ({ state }) => state.linkquality,
                 cell: ({
                     row: {
-                        original: { state },
+                        original: { sourceIdx, device, state, lqiKind, lqiVia, availabilityState, availabilityEnabledForDevice },
                     },
-                }) => <Lqi value={state.linkquality as number | undefined} />,
+                }) => {
+                    const offline =
+                        !device.disabled &&
+                        (availabilityEnabledForDevice ?? bridgeInfo[sourceIdx].config.availability.enabled) &&
+                        availabilityState === "offline";
+
+                    return (
+                        <>
+                            <Lqi value={state.linkquality as number | undefined} offline={offline} />
+                            {lqiKind && !offline && (
+                                <div className="flex flex-row gap-1">
+                                    <span
+                                        className="badge badge-ghost badge-sm tooltip tooltip-bottom"
+                                        data-tip={lqiVia ? t(($) => $.lqi_routed_info, { via: lqiVia }) : ""}
+                                    >
+                                        {t(($) => $[lqiKind])}
+                                    </span>
+                                </div>
+                            )}
+                        </>
+                    );
+                },
                 filterFn: "inNumberRange",
                 meta: { filterVariant: "range" },
             },
